@@ -247,19 +247,28 @@ svg{display:block}
 /* ============ book ============ */
 .shelf{display:grid;gap:8px}
 @media (min-width:660px){.shelf{grid-template-columns:1fr 1fr}}
-.book{display:flex;gap:10px;align-items:stretch;width:100%;text-align:left;background:var(--card);
+.book{display:flex;gap:9px;align-items:flex-start;width:100%;text-align:left;background:var(--card);
   border:1px solid var(--rule);border-radius:12px;padding:10px;box-shadow:var(--shadow);min-width:0}
 .book:active{background:var(--accent-soft)}
-.vol{flex:none;width:44px;align-self:stretch;display:flex;flex-direction:column;
-  align-items:center;justify-content:center;border-radius:10px;background:var(--vol-bg);color:var(--vol-ink);
-  border:1px solid var(--vol-line);box-shadow:inset 0 1px 0 rgba(255,255,255,.45);overflow:hidden}
-.vol b{font-family:'Pretendard',system-ui,sans-serif;font-size:19px;font-weight:800;line-height:1;
-  letter-spacing:-.05em;font-variant-numeric:tabular-nums}
-.vol em{font-size:9px;font-weight:700;letter-spacing:.1em;margin-top:3px;opacity:.8}
+.vol-dot{flex:none;width:9px;height:9px;margin-top:5px;border-radius:50%;background:#F2A7BE;
+  box-shadow:0 0 0 2px var(--accent-soft),inset 0 1px 0 rgba(255,255,255,.6)}
+html[data-theme="dark"] .vol-dot{background:#E58BA6;
+  box-shadow:0 0 0 2px var(--accent-soft),inset 0 1px 0 rgba(255,255,255,.25)}
+@media (prefers-color-scheme: dark){
+  html:not([data-theme="light"]) .vol-dot{background:#E58BA6;
+    box-shadow:0 0 0 2px var(--accent-soft),inset 0 1px 0 rgba(255,255,255,.25)}
+}
+.vol{flex:none;display:inline-flex;align-items:baseline;gap:1px;padding:1.5px 6px 2px;border-radius:999px;
+  background:var(--vol-bg);color:var(--vol-ink);border:1px solid var(--vol-line);
+  font-family:'Pretendard',system-ui,sans-serif;font-size:10px;font-weight:800;line-height:1.2;
+  letter-spacing:-.02em;font-variant-numeric:tabular-nums;white-space:nowrap}
+.vol b{font-weight:inherit}
+.vol em{font-style:normal;font-size:9px;font-weight:700;opacity:.85}
 .bm{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;justify-content:center}
 .bm-top{display:flex;align-items:flex-start;justify-content:space-between;gap:6px}
-.bm-top b{font-family:'Hahmlet',serif;font-size:13.5px;font-weight:700;line-height:1.35;letter-spacing:-.02em;
-  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.bm-h{flex:1 1 auto;min-width:0;display:flex;flex-wrap:wrap;align-items:center;column-gap:5px;row-gap:2px}
+.bm-h b.bm-t{flex:0 1 auto;min-width:0;font-family:'Hahmlet',serif;font-size:13.5px;font-weight:700;line-height:1.35;
+  letter-spacing:-.02em;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .bm-a{font-size:11.5px;color:var(--ink-3)}
 .badge{flex:none;font-size:10px;font-weight:700;padding:2px 6px;border-radius:999px;
   border:1px solid var(--rule-2);color:var(--ink-2);white-space:nowrap;margin-top:1px}
@@ -1052,9 +1061,10 @@ function starStr(r){var n=Math.max(0,Math.min(5,Math.round(num(r))));return '★
 function bookCard(b,ord){
   var st=b.status||'reading';
   return '<button class="book" data-act="editBook" data-id="'+esc(b.id)+'">'+
-    volHtml(bookVol(b,ord))+
+    '<span class="vol-dot" aria-hidden="true"></span>'+
     '<span class="bm">'+
-      '<span class="bm-top"><b>'+esc(b.title||'제목 없는 책')+'</b>'+
+      '<span class="bm-top"><span class="bm-h"><b class="bm-t">'+esc(b.title||'제목 없는 책')+'</b>'+
+        volHtml(bookVol(b,ord))+'</span>'+
         '<span class="badge '+st+'">'+esc(ST[st]||'')+'</span></span>'+
       '<span class="bm-a">'+esc(b.author||'저자 미상')+'</span>'+
       (num(b.rating)?'<span class="stars-show">'+starStr(b.rating)+'</span>':'')+
