@@ -5,6 +5,16 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#FDF0F4">
+<meta name="description" content="오늘의 마음, 감정일기, 가계부, 독서 기록을 한 곳에 담는 수첩">
+<!-- PWA(앱으로 설치) -->
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="기록 수첩">
+<meta name="application-name" content="기록 수첩">
 <title>기록 수첩 (공유용)</title>
 <style>
 /* ============ tokens ============ */
@@ -2125,6 +2135,16 @@ if(window.matchMedia){
 initTheme();
 render();
 })();
+</script>
+<script>
+/* ===== PWA: 서비스 워커 등록 (앱 설치 조건) ===== */
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(function (err) {
+      if (window.console && console.warn) console.warn('SW 등록 실패:', err && err.message);
+    });
+  });
+}
 </script>
 </body>
 </html>
