@@ -34,8 +34,9 @@
   --btn:#F8C3D4;
   --btn-line:#EFA6BD;
   --on-accent:#7C1F3E;
-  --plus:#2E7D62;
-  --minus:#BF2F33;
+  --plus:#467A66;
+  --minus:#B8505C;
+  --bar-fill:linear-gradient(90deg,#F2A2BC,#DE7795);
   --star:#BE8B2F;
   --grain:rgba(196,86,120,.10);
   --shadow:0 1px 1px rgba(120,52,74,.06), 0 14px 26px -22px rgba(120,52,74,.55);
@@ -60,8 +61,9 @@ html[data-theme="dark"]{
   --btn:#EFA2BB;
   --btn-line:#E28CA7;
   --on-accent:#3B1120;
-  --plus:#7FD1AB;
-  --minus:#F96B5B;
+  --plus:#9BD8B7;
+  --minus:#F3AAB2;
+  --bar-fill:linear-gradient(90deg,#F8C2D2,#EFA0B8);
   --star:#F0C070;
   --grain:rgba(255,210,225,.055);
   --shadow:0 1px 1px rgba(0,0,0,.35), 0 16px 30px -24px #000;
@@ -76,7 +78,8 @@ html[data-theme="dark"]{
     --rule:#3F2A33; --rule-2:#573A44; --margin-line:#7A4A58;
     --accent:#F49BB2; --accent-ink:#F7B3C4; --accent-soft:#3A2430;
     --btn:#EFA2BB; --btn-line:#E28CA7; --on-accent:#3B1120;
-    --plus:#7FD1AB; --minus:#F96B5B; --star:#F0C070;
+    --plus:#9BD8B7; --minus:#F3AAB2; --star:#F0C070;
+    --bar-fill:linear-gradient(90deg,#F8C2D2,#EFA0B8);
     --grain:rgba(255,210,225,.055);
     --shadow:0 1px 1px rgba(0,0,0,.35), 0 16px 30px -24px #000;
     --vol-bg:linear-gradient(160deg,#4B2B38,#3C222D);
@@ -375,7 +378,7 @@ select:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--
 .bg-st.on{color:var(--accent-ink);border-color:var(--accent);background:var(--accent-soft)}
 .bg-st.over{color:var(--minus);border-color:var(--minus)}
 .bg-bar{position:relative;height:9px;border-radius:5px;background:var(--rule);margin-bottom:6px}
-.bg-bar i{display:block;height:100%;border-radius:5px;background:var(--accent);min-width:0}
+.bg-bar i{display:block;height:100%;border-radius:5px;background:var(--bar-fill);min-width:0}
 .bg-bar.over i{background:var(--minus)}
 .bg-bar b{position:absolute;top:-4px;bottom:-4px;width:1.5px;border-radius:2px;background:var(--ink-3);opacity:.5}
 .bg-leg{display:flex;align-items:baseline;justify-content:space-between;gap:8px;font-size:10.5px;
@@ -654,11 +657,11 @@ var WX=[
 ];
 var CATS={
   expense:[
-    {n:'식비',c:'#c1713f'},{n:'카페',c:'#a2834e'},{n:'교통',c:'#5c7fa1'},{n:'쇼핑',c:'#b3588a'},
-    {n:'문화',c:'#7767ad'},{n:'생활',c:'#5d8b78'},{n:'기타',c:'#8b8477'}
+    {n:'식비',c:'#E8899F'},{n:'카페',c:'#F0A87E'},{n:'교통',c:'#8DB6DB'},{n:'쇼핑',c:'#B49BD6'},
+    {n:'문화',c:'#E8CD8C'},{n:'생활',c:'#8AC7AC'},{n:'기타',c:'#C2AFB8'}
   ],
   income:[
-    {n:'급여',c:'#4f8a5b'},{n:'부수입',c:'#7f9a3a'},{n:'기타',c:'#8b8477'}
+    {n:'급여',c:'#8CC7A5'},{n:'부수입',c:'#A3B7DE'},{n:'기타',c:'#C2AFB8'}
   ]
 };
 var ST={reading:'읽는 중',done:'완독',wish:'읽고 싶음'};
@@ -757,7 +760,7 @@ function wxOf(v){for(var i=0;i<WX.length;i++){if(WX[i].v===v)return WX[i];}retur
 function catColor(type,name){
   var arr=CATS[type]||CATS.expense;
   for(var i=0;i<arr.length;i++){if(arr[i].n===name)return arr[i].c;}
-  return '#8b8477';
+  return '#C2AFB8';
 }
 
 /* ================= storage ================= */
