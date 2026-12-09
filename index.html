@@ -39,6 +39,9 @@
   --star:#BE8B2F;
   --grain:rgba(196,86,120,.10);
   --shadow:0 1px 1px rgba(120,52,74,.06), 0 14px 26px -22px rgba(120,52,74,.55);
+  --vol-bg:linear-gradient(160deg,#FCE7EF,#F6CDDC);
+  --vol-ink:#8C3A57;
+  --vol-line:#ECBACB;
   --r:12px;
 }
 html[data-theme="dark"]{
@@ -62,6 +65,9 @@ html[data-theme="dark"]{
   --star:#F0C070;
   --grain:rgba(255,210,225,.055);
   --shadow:0 1px 1px rgba(0,0,0,.35), 0 16px 30px -24px #000;
+  --vol-bg:linear-gradient(160deg,#4B2B38,#3C222D);
+  --vol-ink:#F7B3C4;
+  --vol-line:#6B4353;
 }
 @media (prefers-color-scheme: dark){
   html:not([data-theme="light"]){
@@ -73,6 +79,9 @@ html[data-theme="dark"]{
     --plus:#7FD1AB; --minus:#F96B5B; --star:#F0C070;
     --grain:rgba(255,210,225,.055);
     --shadow:0 1px 1px rgba(0,0,0,.35), 0 16px 30px -24px #000;
+    --vol-bg:linear-gradient(160deg,#4B2B38,#3C222D);
+    --vol-ink:#F7B3C4;
+    --vol-line:#6B4353;
   }
 }
 /* ============ base ============ */
@@ -241,11 +250,13 @@ svg{display:block}
 .book{display:flex;gap:10px;align-items:stretch;width:100%;text-align:left;background:var(--card);
   border:1px solid var(--rule);border-radius:12px;padding:10px;box-shadow:var(--shadow);min-width:0}
 .book:active{background:var(--accent-soft)}
-.spine{flex:none;width:33px;border-radius:2px 3px 3px 2px;background:var(--c,#A65A70);color:#fdf6ea;
-  display:grid;place-items:center;font-family:'Hahmlet',serif;font-size:15px;font-weight:700;
-  box-shadow:inset 3px 0 0 rgba(0,0,0,.16), inset -4px 0 7px rgba(0,0,0,.2);overflow:hidden}
-.spine.sm{width:26px;border-radius:2px;font-size:12px}
-.bm{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.vol{flex:none;width:44px;align-self:stretch;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;border-radius:10px;background:var(--vol-bg);color:var(--vol-ink);
+  border:1px solid var(--vol-line);box-shadow:inset 0 1px 0 rgba(255,255,255,.45);overflow:hidden}
+.vol b{font-family:'Pretendard',system-ui,sans-serif;font-size:19px;font-weight:800;line-height:1;
+  letter-spacing:-.05em;font-variant-numeric:tabular-nums}
+.vol em{font-size:9px;font-weight:700;letter-spacing:.1em;margin-top:3px;opacity:.8}
+.bm{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;justify-content:center}
 .bm-top{display:flex;align-items:flex-start;justify-content:space-between;gap:6px}
 .bm-top b{font-family:'Hahmlet',serif;font-size:13.5px;font-weight:700;line-height:1.35;letter-spacing:-.02em;
   display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
@@ -642,7 +653,6 @@ var CATS={
   ]
 };
 var ST={reading:'읽는 중',done:'완독',wish:'읽고 싶음'};
-var SPINES=['#A65A70','#6F6A8E','#516E88','#8F6234','#8A4F66','#647450','#9C5F4F','#6E5B7E'];
 var S={tab:'diary',dm:todayYmd().slice(0,7),dq:'',lm:todayYmd().slice(0,7),bq:'',bf:'all',ef:'all',esf:'',del:null};
 /* 세부 감정 입력 시트의 임시 상태 (저장은 저장 버튼에서) */
 var subSel=[],subOpen=false;
@@ -739,15 +749,6 @@ function catColor(type,name){
   var arr=CATS[type]||CATS.expense;
   for(var i=0;i<arr.length;i++){if(arr[i].n===name)return arr[i].c;}
   return '#8b8477';
-}
-function spineColor(t){
-  var s=String(t||'책'),h=0;
-  for(var i=0;i<s.length;i++){h=(h*31+s.charCodeAt(i))%9973;}
-  return SPINES[h%SPINES.length];
-}
-function letterOf(t){
-  var s=String(t||'').replace(/^[\s"'“”‘’(\[]+/,'').replace(/^(The|A|An)\s+/i,'');
-  return s.charAt(0)||'책';
 }
 
 /* ================= storage ================= */
@@ -1038,28 +1039,24 @@ function ledgerRows(items,dayBreak){
   out+='</ul>';
   return out;
 }
-function bookProgress(b){
-  var total=num(b.total),page=num(b.page);
-  if(b.status==='done') return 100;
-  if(!total) return 0;
-  return Math.max(0,Math.min(100,Math.round(page/total*100)));
+function bookVol(b,ord){
+  var v=num(b&&b.vol);
+  if(v>0) return v;
+  return num(ord)>0?num(ord):0;
+}
+function volHtml(v){
+  if(!(num(v)>0)) return '';
+  return '<span class="vol" aria-label="'+nf(v)+'권"><b>'+nf(v)+'</b><em>권</em></span>';
 }
 function starStr(r){var n=Math.max(0,Math.min(5,Math.round(num(r))));return '★★★★★'.slice(0,n)+'☆☆☆☆☆'.slice(0,5-n);}
-function bookCard(b){
-  var p=bookProgress(b),total=num(b.total),page=num(b.page),st=b.status||'reading';
-  var bar='';
-  if(st!=='wish'){
-    bar='<span class="bar'+(st==='done'?' done':'')+'"><i style="width:'+p+'%"></i></span>'+
-      '<span class="bm-meta"><span>'+(total?(nf(page)+' / '+nf(total)+'쪽'):(nf(page)+'쪽 읽는 중'))+'</span>'+
-      '<span>'+p+'%</span></span>';
-  }
+function bookCard(b,ord){
+  var st=b.status||'reading';
   return '<button class="book" data-act="editBook" data-id="'+esc(b.id)+'">'+
-    coverHtml(b,false)+
+    volHtml(bookVol(b,ord))+
     '<span class="bm">'+
       '<span class="bm-top"><b>'+esc(b.title||'제목 없는 책')+'</b>'+
         '<span class="badge '+st+'">'+esc(ST[st]||'')+'</span></span>'+
       '<span class="bm-a">'+esc(b.author||'저자 미상')+'</span>'+
-      bar+
       (num(b.rating)?'<span class="stars-show">'+starStr(b.rating)+'</span>':'')+
     '</span>'+
   '</button>';
@@ -1075,9 +1072,6 @@ function bookDate(b){
   if(b&&b.status==='done'&&b.finishedAt) return String(b.finishedAt);
   var t=num(b&&b.createdAt);
   return t?ymd(new Date(t)):todayYmd();
-}
-function coverHtml(b,small){
-  return '<span class="spine'+(small?' sm':'')+'" style="--c:'+spineColor(b?b.title:'')+'">'+esc(letterOf(b?b.title:''))+'</span>';
 }
 function searchBoxHtml(id,val,ph){
   return '<div class="search">'+
@@ -1289,7 +1283,11 @@ function booksBodyHtml(){
     return chipRow+info+emptyBtn('newBook','','📚',title,
       '읽는 책, 다 읽은 책, 읽고 싶은 책을 한곳에 모아둘 수 있어요.');
   }
-  return chipRow+info+'<div class="shelf">'+items.map(bookCard).join('')+'</div>';
+  var ord={};
+  all.forEach(function(b,i){ord[b.id]=i+1;});
+  return chipRow+info+'<div class="shelf">'+items.map(function(b){
+    return bookCard(b,ord[b.id]);
+  }).join('')+'</div>';
 }
 
 /* ================= view: ledger ================= */
@@ -1750,6 +1748,14 @@ function delBudget(){
 }
 
 /* ================= sheets: book ================= */
+function bookVolForm(b){
+  if(!b) return String(bookList().length+1);
+  if(num(b.vol)) return nf(b.vol);
+  // 아직 권 수를 적지 않은 책은 카드에 보이는 서재 순번을 그대로 채워 둡니다.
+  var list=bookList();
+  for(var i=0;i<list.length;i++){ if(list[i].id===b.id) return String(i+1); }
+  return '';
+}
 function openBook(id){
   var b=id?readOne('book',id):null;
   var st=b?(b.status||'reading'):'reading';
@@ -1771,12 +1777,9 @@ function openBook(id){
             return '<button type="button" data-pick-val="'+k+'" class="'+(st===k?'on':'')+'">'+ST[k]+'</button>';
           }).join('')+
         '</div></div>'+
-      '<div class="field two">'+
-        '<label><span class="fl">지금 읽은 쪽</span>'+
-          '<input type="text" name="b_page" inputmode="numeric" autocomplete="off" value="'+(b&&num(b.page)?nf(b.page):'')+'" placeholder="0"></label>'+
-        '<label><span class="fl">전체 쪽수</span>'+
-          '<input type="text" name="b_total" inputmode="numeric" autocomplete="off" value="'+(b&&num(b.total)?nf(b.total):'')+'" placeholder="0"></label>'+
-      '</div>'+
+      '<label class="field"><span class="fl">몇 권</span>'+
+        '<input type="text" name="b_vol" inputmode="numeric" autocomplete="off" maxlength="4" value="'+esc(bookVolForm(b))+'" placeholder="예: 3"></label>'+
+      '<p class="hint" style="margin:-6px 2px 0">서재 순서대로 채워두었어요. 숫자를 바꾸면 그 권으로 보여요.</p>'+
       '<div class="field"><span class="fl">별점</span>'+
         '<div class="stars" data-pick="rating" data-val="'+rating+'">'+
           [1,2,3,4,5].map(function(i){
@@ -1807,9 +1810,7 @@ function saveBook(){
   var stBox=q('[data-pick="status"]',f);
   var st=stBox.dataset.val||'reading';
   if(!ST[st]) st='reading';
-  var page=num(digits(q('input[name="b_page"]',f).value));
-  var total=num(digits(q('input[name="b_total"]',f).value));
-  if(total&&page>total) page=total;
+  var vol=num(digits(q('input[name="b_vol"]',f).value));
   var rating=num(q('[data-pick="rating"]',f).dataset.val);
   var rec={
     kind:'book',
@@ -1818,17 +1819,23 @@ function saveBook(){
     author:q('input[name="b_author"]',f).value.trim(),
     cover:prev&&prev.cover?String(prev.cover):'',
     status:st,
-    page:st==='done'&&total?total:page,
-    total:total,
+    vol:vol,
     rating:rating,
     quote:prev&&prev.quote?String(prev.quote):'',
     note:q('textarea[name="b_note"]',f).value.trim(),
     createdAt:prev?num(prev.createdAt):Date.now(),
     updatedAt:Date.now()
   };
+  // 쪽수(page/total/cur/tot)는 더 이상 쓰지 않지만, 예전 기록에 남아 있던 값은 지우지 않고 그대로 둡니다.
+  if(prev){
+    for(var pk in prev){
+      if(!Object.prototype.hasOwnProperty.call(prev,pk)) continue;
+      if(Object.prototype.hasOwnProperty.call(rec,pk)) continue;
+      rec[pk]=prev[pk];
+    }
+  }
   if(st==='done'){
     rec.finishedAt=(prev&&prev.finishedAt&&prev.status==='done')?prev.finishedAt:todayYmd();
-    if(total) rec.page=total;
   }else{
     rec.finishedAt='';
   }
@@ -2097,8 +2104,8 @@ document.addEventListener('input',function(e){
     t.value=d?nf(d):'';
     return;
   }
-  if(t.name==='b_page'||t.name==='b_total'){
-    var v=digits(t.value).slice(0,6);
+  if(t.name==='b_vol'){
+    var v=digits(t.value).slice(0,4);
     t.value=v?nf(v):'';
     return;
   }
