@@ -303,6 +303,18 @@ html[data-theme="dark"] .vol-dot{background:#E58BA6;
 .ditems{flex:1;min-width:0}
 .ditems .dcard:last-child{margin-bottom:0}
 
+/* ============ pager (10개씩) ============ */
+.pager{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:1px;
+  margin:16px 0 2px;padding:3px 0 0}
+.pager button{border:0;background:transparent;padding:6px 7px;font-size:12.5px;font-weight:500;
+  color:var(--ink-2);font-variant-numeric:tabular-nums;line-height:1.2;letter-spacing:-.01em;
+  border-radius:0;box-shadow:none}
+.pager button:active{color:var(--accent)}
+.pager button.on{color:var(--accent);font-weight:700;text-decoration:underline;
+  text-underline-offset:3px;text-decoration-thickness:1.5px;text-decoration-color:var(--accent)}
+.pager button[disabled]{color:var(--rule-2);opacity:.85}
+.pager .pg-gap{color:var(--ink-3);font-size:11.5px;padding:0 1px;letter-spacing:.02em}
+
 /* ============ ledger view ============ */
 .sum{display:grid;grid-template-columns:1fr 1fr 1fr;gap:1px;background:var(--rule-2);
   border:1px solid var(--rule-2);border-radius:12px;overflow:hidden;margin-bottom:13px}
@@ -666,7 +678,10 @@ var CATS={
   ]
 };
 var ST={reading:'읽는 중',done:'완독',wish:'읽고 싶음'};
-var S={tab:'diary',dm:todayYmd().slice(0,7),dq:'',lm:todayYmd().slice(0,7),bq:'',bf:'all',ef:'all',esf:'',del:null};
+var S={tab:'diary',dm:todayYmd().slice(0,7),dq:'',lm:todayYmd().slice(0,7),bq:'',bf:'all',ef:'all',esf:'',del:null,
+  pg:{diary:1,books:1,ledger:1}};
+/* 목록은 한 쪽에 PAGE_SIZE개씩 보여줍니다. 쪽 번호는 탭마다 따로 기억합니다. */
+var PAGE_SIZE=10;
 /* 세부 감정 입력 시트의 임시 상태 (저장은 저장 버튼에서) */
 var subSel=[],subOpen=false;
 
@@ -762,6 +777,73 @@ function catColor(type,name){
   var arr=CATS[type]||CATS.expense;
   for(var i=0;i<arr.length;i++){if(arr[i].n===name)return arr[i].c;}
   return '#C2AFB8';
+}
+
+/* ================= pager (10개씩) ================= */
+function pgPage(tab){
+  if(!S.pg) S.pg={diary:1,books:1,ledger:1};
+  var p=num(S.pg[tab]);
+  return p>0?Math.floor(p):1;
+}
+function pgReset(tab){
+  if(!S.pg) S.pg={diary:1,books:1,ledger:1};
+  S.pg[tab]=1;
+}
+function pgResetAll(){
+  S.pg={diary:1,books:1,ledger:1};
+}
+/* 지금 쪽에 맞는 10개를 잘라 주고, 쪽 수가 줄면 쪽 번호를 끝으로 당깁니다. */
+function pgSlice(tab,items){
+  var pages=Math.max(1,Math.ceil(items.length/PAGE_SIZE));
+  var p=pgPage(tab);
+  if(p>pages) p=pages;
+  if(p<1) p=1;
+  S.pg[tab]=p;
+  var start=(p-1)*PAGE_SIZE;
+  return {rows:items.slice(start,start+PAGE_SIZE),page:p,pages:pages};
+}
+function pgNums(page,pages){
+  var out=[],i;
+  if(pages<=7){for(i=1;i<=pages;i++) out.push(i);return out;}
+  var s,e;
+  if(page<=4){s=1;e=5;}
+  else if(page>=pages-3){s=pages-4;e=pages;}
+  else{s=page-1;e=page+1;}
+  if(s>1){out.push(1);if(s>2) out.push('gap');}
+  for(i=s;i<=e;i++) out.push(i);
+  if(e<pages){if(e<pages-1) out.push('gap');out.push(pages);}
+  return out;
+}
+/* 테두리 없는 글자만의 쪽 넘김: ‹ 이전  1  2  3  …  N  다음 › */
+function pagerHtml(tab,total,label){
+  var pages=Math.max(1,Math.ceil(total/PAGE_SIZE));
+  if(pages<=1) return '';
+  var p=pgPage(tab);
+  if(p>pages) p=pages;
+  if(p<1) p=1;
+  var nums=pgNums(p,pages);
+  var out='<nav class="pager" data-pager="'+tab+'" aria-label="'+esc(label||'목록')+' 쪽 넘기기">';
+  out+='<button type="button" data-act="pg" data-pg="'+tab+'" data-page="'+(p-1)+'"'+
+    (p<=1?' disabled aria-disabled="true"':'')+'>‹ 이전</button>';
+  nums.forEach(function(n){
+    if(n==='gap'){out+='<span class="pg-gap" aria-hidden="true">…</span>';return;}
+    out+='<button type="button"'+(n===p?' class="on"':'')+' data-act="pg" data-pg="'+tab+'" data-page="'+n+'"'+
+      (n===p?' aria-current="page"':'')+' aria-label="'+n+'쪽">'+n+'</button>';
+  });
+  out+='<button type="button" data-act="pg" data-pg="'+tab+'" data-page="'+(p+1)+'"'+
+    (p>=pages?' disabled aria-disabled="true"':'')+'>다음 ›</button>';
+  return out+'</nav>';
+}
+/* 쪽을 넘기면 그 목록의 맨 위로 부드럽게 올립니다. */
+function pgScrollTo(tab){
+  var el=document.getElementById('pgTop-'+tab);
+  if(!el) return;
+  var bar=document.getElementById('tabbar');
+  var off=bar?bar.getBoundingClientRect().height:0;
+  var top=el.getBoundingClientRect().top+(window.pageYOffset||document.documentElement.scrollTop||0)-off-6;
+  if(top<0) top=0;
+  try{window.scrollTo({top:top,behavior:'smooth'});}
+  catch(e){window.scrollTo(0,top);}
 }
 
 /* ================= storage ================= */
@@ -1245,14 +1327,15 @@ function diaryTimelineHtml(){
     return info+emptyBtn('newDiary',defaultDateFor(ym),'✍️',
       '이 달의 첫 마음을 적어볼까요','오늘 마음이 어땠는지 한 줄이면 충분해요.');
   }
+  var pg=pgSlice('diary',items);
   var by={},dates=[];
-  items.forEach(function(en){
+  pg.rows.forEach(function(en){
     var k=String(en.date||todayYmd());
     if(!by[k]){by[k]=[];dates.push(k);}
     by[k].push(en);
   });
   dates.sort().reverse();
-  var out=info;
+  var out=info+'<div id="pgTop-diary">';
   dates.forEach(function(k){
     var d=parseYmd(k);
     out+='<div class="dgroup">'+
@@ -1263,7 +1346,8 @@ function diaryTimelineHtml(){
       '<div class="ditems">'+by[k].map(function(en){return diaryCard(en,false);}).join('')+'</div>'+
     '</div>';
   });
-  return out;
+  out+=pagerHtml('diary',items.length,'감정일기');
+  return out+'</div>';
 }
 
 /* ================= view: 독서 ================= */
@@ -1299,9 +1383,10 @@ function booksBodyHtml(){
   }
   var ord={};
   all.forEach(function(b,i){ord[b.id]=i+1;});
-  return chipRow+info+'<div class="shelf">'+items.map(function(b){
+  var pg=pgSlice('books',items);
+  return chipRow+info+'<div id="pgTop-books" class="shelf">'+pg.rows.map(function(b){
     return bookCard(b,ord[b.id]);
-  }).join('')+'</div>';
+  }).join('')+'</div>'+pagerHtml('books',items.length,'서재');
 }
 
 /* ================= view: ledger ================= */
@@ -1335,7 +1420,9 @@ function viewLedger(){
   if(!list.length){
     body=emptyBtn('newLedger',defaultDateFor(ym),'🪙','이 달의 가계부가 비어 있어요','쓴 돈부터 한 줄 적어볼까요?');
   }else{
-    body=ledgerRows(list,true);
+    var pg=pgSlice('ledger',list);
+    body='<div id="pgTop-ledger">'+ledgerRows(pg.rows,true)+
+      pagerHtml('ledger',list.length,'가계부')+'</div>';
   }
 
   return '<div class="subbar">'+
@@ -1558,6 +1645,7 @@ function saveDiary(){
   if(saveRec('diary',rec)){
     closeSheet();
     if(S.tab==='diary'){ S.dm=monthOf(date); S.ef='all'; S.esf=''; }
+    pgReset('diary');
     render();
     toast(f.dataset.id?'일기를 고쳤어요':'마음을 저장했어요');
   }
@@ -1636,6 +1724,7 @@ function saveLedger(){
   if(saveRec('ledger',rec)){
     closeSheet();
     S.lm=monthOf(date);
+    pgReset('ledger');
     render();
     toast(f.dataset.id?'기록을 고쳤어요':(type==='income'?'수입을 적었어요':'지출을 적었어요'));
   }
@@ -1856,6 +1945,7 @@ function saveBook(){
   if(saveRec('book',rec)){
     closeSheet();
     if(S.tab==='books') S.bf='all';
+    pgReset('books');
     render();
     toast(f.dataset.id?'책을 고쳤어요':'서재에 놓았어요');
   }
@@ -1932,6 +2022,7 @@ function importJson(file){
         added++;
       }else skipped++;
     }
+    pgResetAll();
     render();
     toast(added?added+'개 기록을 더했어요'+(skipped?' ('+skipped+'개는 이미 있음)':''):'새로 더할 기록이 없어요');
   };
@@ -1993,31 +2084,43 @@ document.addEventListener('click',function(e){
   if(act==='tab'){
     S.tab=el.getAttribute('data-tab');
     S.del=null;
+    pgReset(S.tab);
     render();
     window.scrollTo(0,0);
+  }
+  else if(act==='pg'){
+    var pgt=el.getAttribute('data-pg')||S.tab;
+    S.pg[pgt]=num(el.getAttribute('data-page'));
+    render();
+    pgScrollTo(pgt);
   }
   else if(act==='dm'){
     S.dm=shiftMonth(S.dm,num(el.getAttribute('data-d')));
     S.dq='';
     S.ef='all';
     S.esf='';
+    pgReset('diary');
     render();
   }
   else if(act==='lm'){
     S.lm=shiftMonth(S.lm,num(el.getAttribute('data-d')));
+    pgReset('ledger');
     render();
   }
   else if(act==='bf'){
     S.bf=el.getAttribute('data-filter')||'all';
+    pgReset('books');
     render();
   }
   else if(act==='ef'){
     S.ef=el.getAttribute('data-filter')||'all';
     S.esf='';
+    pgReset('diary');
     render();
   }
   else if(act==='esf'){
     S.esf=el.getAttribute('data-filter')||'';
+    pgReset('diary');
     render();
   }
   else if(act==='subMore'){ subOpen=!subOpen; renderSubPicker(); }
@@ -2066,7 +2169,7 @@ document.addEventListener('click',function(e){
   }
   else if(act==='cancelDel'){ S.del=null; render(); }
   else if(act==='clearQ'){
-    if(S.tab==='books') S.bq=''; else S.dq='';
+    if(S.tab==='books'){ S.bq=''; pgReset('books'); } else { S.dq=''; pgReset('diary'); }
     render();
   }
   else if(act==='theme'){
@@ -2095,6 +2198,7 @@ document.addEventListener('input',function(e){
   var t=e.target;
   if(t.id==='dq'){
     S.dq=t.value;
+    pgReset('diary');
     var box=document.getElementById('jList');
     if(box) box.innerHTML=diaryBodyHtml();
     syncClearBtn(t);
@@ -2102,6 +2206,7 @@ document.addEventListener('input',function(e){
   }
   if(t.id==='bq'){
     S.bq=t.value;
+    pgReset('books');
     var bb=document.getElementById('bList');
     if(bb) bb.innerHTML=booksBodyHtml();
     syncClearBtn(t);
