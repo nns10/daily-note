@@ -2240,10 +2240,16 @@ function currentDoseSlot(){
   return (b&&b.getAttribute('data-slot')==='evening')?'evening':'morning';
 }
 function renderDoseMeds(){
+  var slot=currentDoseSlot();
+  var ms=medsInSlot(slot);
+  /* 아래 목록에 없는 선택(직접 적은 약, 다른 시간대의 약)만 위에 따로 모아 둡니다. */
+  var seen={};
+  ms.forEach(function(m){seen[m.name]=1;});
+  var extra=doseSel.filter(function(n){return !seen[n];});
   var sel=document.getElementById('doseSel');
   if(sel){
-    sel.innerHTML=doseSel.length
-      ? '<div class="sub-sel" aria-label="고른 약">'+doseSel.map(function(n){
+    sel.innerHTML=extra.length
+      ? '<div class="sub-sel" aria-label="고른 약">'+extra.map(function(n){
           return '<button type="button" class="med-tog on" data-dose-med="'+esc(n)+'" aria-label="'+esc(n)+' 빼기">'+
             esc(n)+'<i aria-hidden="true">✕</i></button>';
         }).join('')+'</div>'
@@ -2251,8 +2257,6 @@ function renderDoseMeds(){
   }
   var host=document.getElementById('doseChips');
   if(!host) return;
-  var slot=currentDoseSlot();
-  var ms=medsInSlot(slot);
   if(!ms.length){
     host.innerHTML='<p class="hint" style="margin:0">'+(medList().length
       ? '이 시간에 등록된 약이 없어요. 아래에 직접 적어도 돼요.'
