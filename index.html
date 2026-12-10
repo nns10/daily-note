@@ -394,10 +394,15 @@ select:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--
 .bg-bar i{display:block;height:100%;border-radius:5px;background:var(--bar-fill);min-width:0}
 .bg-bar.over i{background:var(--minus)}
 .bg-bar b{position:absolute;top:-4px;bottom:-4px;width:1.5px;border-radius:2px;background:var(--ink-3);opacity:.5}
-.bg-leg{display:flex;align-items:baseline;justify-content:space-between;gap:8px;font-size:10.5px;
+.bg-leg{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:2px 8px;font-size:10.5px;
   color:var(--ink-3);font-variant-numeric:tabular-nums}
+.bg-leg>span{min-width:0}
+.bg-leg .bg-b{margin-left:auto}
 .bg-leg b{color:var(--ink);font-size:11.5px;font-weight:700}
 .bg-leg .ov b{color:var(--minus)}
+.bg-leg .inc{display:inline-flex;align-items:baseline;gap:3px;margin-left:5px;font-style:normal;
+  font-weight:700;color:var(--accent-ink);white-space:nowrap}
+.bg-leg .inc b{color:var(--accent-ink)}
 .bg-split{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--rule-2);
   border-top:1px dashed var(--rule-2);margin:11px -13px 0}
 .bg-split>div{background:var(--card);padding:9px 12px 11px;min-width:0}
@@ -429,7 +434,7 @@ select:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--
 .bg-prev .note{margin:0;font-size:10.5px;line-height:1.5;color:var(--ink-3)}
 
 /* ============ money numerals (돋움·고정폭 숫자) ============ */
-.bg-amt b,.bg-amt .u,.bg-split b,.bg-leg b,.bg-prev .pr b,
+.bg-amt b,.bg-amt .u,.bg-split b,.bg-leg b,.bg-leg .inc b,.bg-prev .pr b,
 .sum b,.amt,.legend .lg-v,.donut-c b,.amt-row input,.amt-row .won{
   font-family:'Pretendard','Apple SD Gothic Neo','Malgun Gothic','Dotum',sans-serif;
   font-variant-numeric:tabular-nums;
@@ -937,22 +942,26 @@ function budgetStats(b){
   var days=daysIn(start,end);
   var t=todayYmd();
   var phase=t<start?'before':(t>end?'after':'during');
-  var spent=0;
+  // 기간 안의 지출과 수입을 함께 모읍니다. 수입은 그 기간에 쓸 수 있는 돈을 늘립니다.
+  var spent=0,earned=0;
   ledgerList().forEach(function(x){
-    if(x.type==='income') return;
     var d=String(x.date||'');
-    if(d&&d>=start&&d<=end) spent+=num(x.amount);
+    if(!d||d<start||d>end) return;
+    if(x.type==='income') earned+=num(x.amount);
+    else spent+=num(x.amount);
   });
-  var left=amount-spent,over=left<0?-left:0;
+  var effectiveBudget=amount+earned;
+  var left=effectiveBudget-spent,over=left<0?-left:0;
   var elapsed=t<start?0:(t>end?days:daysIn(start,t));
   var leftDays=phase==='during'?daysIn(t,end):(phase==='before'?days:0);
   var avg=Math.floor(amount/days);
   var perDay=null;
   if(phase!=='after') perDay=(left>0&&leftDays>0)?Math.floor(left/leftDays):0;
-  var pct=amount?Math.round(spent/amount*1000)/10:0;
+  var pct=effectiveBudget?Math.round(spent/effectiveBudget*1000)/10:0;
   var barPct=Math.max(0,Math.min(100,pct));
   var elapsedPct=Math.max(0,Math.min(100,Math.round(elapsed/days*1000)/10));
-  return {b:b,amount:amount,start:start,end:end,days:days,spent:spent,left:left,over:over,
+  return {b:b,amount:amount,earned:earned,effectiveBudget:effectiveBudget,
+    start:start,end:end,days:days,spent:spent,left:left,over:over,
     phase:phase,elapsed:elapsed,leftDays:leftDays,avg:avg,perDay:perDay,
     pct:pct,barPct:barPct,elapsedPct:elapsedPct};
 }
@@ -970,7 +979,10 @@ function budgetCardHtml(){
   var mainLab=st.over?'초과 금액':'남은 예산';
   var mainVal=st.over?st.over:st.left;
   var legL='<span>쓴 돈 <b>'+won(st.spent)+'</b>'+(st.pct?' '+st.pct+'%':'')+'</span>';
-  var legR='<span>총 예산 <b>'+won(st.amount)+'</b></span>';
+  var legR=st.earned>0
+    ? '<span class="bg-b">총 예산 <b>'+won(st.amount)+'</b>'+
+      '<em class="inc">+수입 <b>'+won(st.earned)+'</b></em></span>'
+    : '<span class="bg-b">총 예산 <b>'+won(st.amount)+'</b></span>';
   var tile2;
   if(st.phase==='after'){
     tile2='<div class="hl"><em>남은 기간 하루</em><b>기간 종료</b>'+
@@ -1800,6 +1812,9 @@ function updateBudgetPreview(){
   }
   var st=budgetStats({amount:amt,startDate:s,endDate:e});
   html+='<div class="pr"><span>기간 하루 평균</span><b>'+won(st.avg)+'</b></div>';
+  if(st.earned>0){
+    html+='<div class="pr"><span>이 기간 수입</span><b>+'+won(st.earned)+'</b></div>';
+  }
   if(st.phase==='during'){
     html+='<div class="pr"><span>'+(st.over?'초과 금액':'남은 예산')+'</span><b>'+
       won(st.over?st.over:st.left)+'</b></div>';
