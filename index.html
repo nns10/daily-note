@@ -654,6 +654,38 @@ textarea.ruled:focus{background-color:var(--card)}
 .med-tog i{font-size:9px;color:var(--accent);font-weight:700;margin-left:3px;opacity:.9}
 .med-tog:active{transform:translateY(1px)}
 
+/* ---- 약 검색 ---- */
+.msearch{background:var(--card);border:1px solid var(--rule);border-radius:12px;
+  padding:11px 13px 12px;box-shadow:var(--shadow);margin-bottom:12px}
+.msearch.flat{background:transparent;border:0;border-radius:0;padding:0;box-shadow:none;margin:0}
+.ms-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:7px}
+.ms-head b{font-size:13.5px;font-weight:700;letter-spacing:-.02em}
+.ms-head .st{font-size:10.5px;font-weight:700;color:var(--ink-2);font-variant-numeric:tabular-nums}
+.ms-row{display:flex;align-items:center;gap:6px;min-width:0}
+.ms-row input[type="text"]{flex:1;min-width:0;padding:9px 10px;border:1px solid var(--rule-2);
+  border-radius:10px;background:var(--page);color:var(--ink);font-size:13.5px}
+.ms-row input[type="text"]::placeholder{color:var(--ink-3)}
+.ms-row input[type="text"]:focus{outline:none;border-color:var(--accent);
+  box-shadow:0 0 0 2px var(--accent-soft)}
+.ms-row .btn{flex:none}
+.msearch .hint{margin:7px 0 0}
+.mres{border-top:1px dashed var(--rule-2);padding:9px 0 2px;min-width:0}
+.mres:first-child{border-top:0;padding-top:3px}
+.mres-top{display:flex;align-items:baseline;gap:6px;min-width:0}
+.mres-nm{flex:1;min-width:0;font-size:13px;font-weight:700;letter-spacing:-.02em;line-height:1.4;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mres-cls{flex:none;max-width:44%;font-size:10px;font-weight:800;letter-spacing:-.01em;
+  color:var(--accent-ink);background:var(--accent-soft);border:1px solid var(--rule-2);
+  border-radius:999px;padding:1.5px 7px 2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mres-ing{margin:3px 0 0;font-size:11.5px;color:var(--ink-2);line-height:1.5;overflow-wrap:anywhere}
+.mres-eff{margin:3px 0 0;font-size:11.5px;color:var(--ink-2);line-height:1.55;overflow-wrap:anywhere}
+.mres-btns{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-top:7px}
+.mres-link{font-size:11px;font-weight:700;color:var(--accent-ink);text-decoration:underline;
+  text-underline-offset:2px;padding:2px 0}
+.ms-note{margin:7px 0 0;font-size:11.5px;color:var(--ink-2);line-height:1.55}
+.ms-links{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.ms-more{width:100%;margin-top:8px}
+
 /* ============ toast ============ */
 .toast{position:fixed;left:50%;bottom:calc(26px + env(safe-area-inset-bottom));z-index:80;
   transform:translate(-50%,12px);opacity:0;pointer-events:none;transition:.22s;
@@ -1649,6 +1681,126 @@ function doseCardHtml(d){
       : '<p class="dose-none">약 이름 없이 적어둔 기록이에요</p>')+
   '</article>';
 }
+/* ---------------- 약 검색 (약학정보원) ---------------- */
+var MED_SHOW=5;   /* 검색 결과는 다섯 개까지 먼저 보여 주고, 나머지는 '더 보기'로 펼칩니다. */
+var MQ={tab:mqBlank(),sheet:mqBlank()};
+var mqToken={tab:0,sheet:0};
+function mqBlank(){return {q:'',loading:false,done:false,items:[],source:'',offline:false,more:false};}
+function mqOf(where){return MQ[where==='sheet'?'sheet':'tab']||MQ.tab;}
+function medStatusText(where){
+  var st=mqOf(where);
+  if(st.loading) return '찾는 중…';
+  if(st.done&&st.items.length) return st.items.length+'건'+(st.source?' · '+st.source:'');
+  return '';
+}
+function medExtLinksHtml(where){
+  var q=mqOf(where).q||'',e=encodeURIComponent(q);
+  return '<div class="ms-links">'+
+    '<a class="btn sm" href="https://www.health.kr/searchResult?search_word='+e+'">약학정보원에서 찾기 ↗</a>'+
+    '<a class="btn sm" href="https://search.naver.com/search.naver?query='+encodeURIComponent(q+' 효능')+'">네이버에서 찾기 ↗</a>'+
+  '</div>';
+}
+function medResultHtml(it,where,prevCls){
+  var meta=[],eff=String(it.summary||it.effect||'');
+  var cls=String(it.cls||'');
+  if(it.ingredient) meta.push(String(it.ingredient));
+  if(it.form) meta.push(String(it.form));
+  if(it.company) meta.push(String(it.company));
+  return '<div class="mres">'+
+    '<div class="mres-top"><b class="mres-nm">'+esc(it.name)+'</b>'+
+      (cls&&cls!==prevCls?'<span class="mres-cls" title="'+esc(cls)+'">'+esc(clip(cls,20))+'</span>':'')+'</div>'+
+    (meta.length?'<p class="mres-ing">'+esc(meta.join(' · '))+'</p>':'')+
+    (eff?'<p class="mres-eff">'+esc(clip(eff,120))+'</p>':'')+
+    '<div class="mres-btns">'+
+      '<button type="button" class="btn sm primary" data-act="medPick" data-where="'+where+'" data-name="'+esc(it.name)+'">'+
+        (where==='sheet'?'이 이름 넣기':'＋ 내 약에 추가')+'</button>'+
+      (it.url?'<a class="mres-link" href="'+esc(it.url)+'">'+esc(it.source||'상세')+' ↗</a>':'')+
+    '</div></div>';
+}
+function medResultsHtml(where){
+  var st=mqOf(where);
+  if(st.loading) return '<p class="ms-note">약 정보를 찾는 중이에요…</p>';
+  if(!st.done) return '';
+  if(st.offline){
+    return '<p class="ms-note">약 검색 서버에 지금 닿지 않아요. 아래에서 직접 찾아볼 수 있어요.</p>'+medExtLinksHtml(where);
+  }
+  if(!st.items.length){
+    return '<p class="ms-note">‘'+esc(st.q)+'’로는 못 찾았어요. 이름을 조금 줄여 보세요. (예: 렉사프로정10mg → 렉사프로)</p>'+
+      medExtLinksHtml(where);
+  }
+  var list=st.items, show=st.more?list:list.slice(0,MED_SHOW), out='', prev='';
+  show.forEach(function(it){
+    out+=medResultHtml(it,where,prev);
+    prev=String(it.cls||'');
+  });
+  if(list.length>show.length){
+    out+='<button type="button" class="btn sm ms-more" data-act="medMore" data-where="'+where+'">나머지 '+
+      (list.length-show.length)+'개 더 보기</button>';
+  }
+  return out;
+}
+function medSearchBoxHtml(where){
+  var st=mqOf(where),tab=where==='tab';
+  return '<div class="msearch'+(tab?'':' flat')+'">'+
+    '<div class="ms-head">'+(tab?'<b>🔍 약 검색</b>':'')+
+      '<span class="st" id="msSt-'+where+'">'+medStatusText(where)+'</span></div>'+
+    '<div class="ms-row">'+
+      '<input type="text" name="'+(tab?'med_q':'m_q')+'" id="'+(tab?'medQ':'mQ')+'" value="'+esc(st.q)+'" '+
+        'placeholder="예: 렉사프로" autocomplete="off" enterkeyhint="search" aria-label="약 이름 검색">'+
+      '<button type="button" class="btn sm primary" data-act="medSearch" data-where="'+where+'">검색</button>'+
+    '</div>'+
+    (tab?'<p class="hint">이름을 넣으면 성분·분류·효능이 나오고, 결과에서 바로 내 약에 담을 수 있어요.</p>':'')+
+    '<div id="'+(tab?'medSearchOut':'medFindOut')+'">'+medResultsHtml(where)+'</div>'+
+  '</div>';
+}
+function medPaint(where){
+  var host=document.getElementById(where==='tab'?'medSearchOut':'medFindOut');
+  if(host) host.innerHTML=medResultsHtml(where);
+  var st=document.getElementById('msSt-'+where);
+  if(st) st.textContent=medStatusText(where);
+}
+function medSearchStart(where){
+  where=where==='sheet'?'sheet':'tab';
+  var st=mqOf(where);
+  var inp=document.getElementById(where==='tab'?'medQ':'mQ');
+  var q=String(inp?inp.value:st.q||'').replace(/\s+/g,' ').trim().slice(0,40);
+  st.q=q;
+  if(!q){
+    st.items=[];st.done=false;st.offline=false;st.loading=false;
+    medPaint(where);return;
+  }
+  st.loading=true;st.done=false;st.offline=false;st.items=[];st.source='';st.more=false;
+  medPaint(where);
+  var token=++mqToken[where];
+  fetch('api/med-search?q='+encodeURIComponent(q)).then(function(r){
+    if(!r.ok) throw new Error('http '+r.status);
+    return r.json();
+  }).then(function(d){
+    if(token!==mqToken[where]) return;
+    st.loading=false;st.done=true;
+    st.items=(d&&Array.isArray(d.items))?d.items:[];
+    st.source=String((d&&d.source)||'');
+    st.offline=!!(d&&d.offline);
+    medPaint(where);
+  }).catch(function(){
+    if(token!==mqToken[where]) return;
+    st.loading=false;st.done=true;st.items=[];st.source='';st.offline=true;
+    medPaint(where);
+  });
+}
+function medPickFrom(where,name){
+  name=String(name||'').trim();
+  if(!name) return;
+  if(where==='sheet'){
+    var f=document.getElementById('fm');
+    var inp=f?q('input[name="m_name"]',f):null;
+    if(inp){inp.value=name;inp.focus();}
+    toast('약 이름을 넣었어요 — 아침·저녁만 고르면 돼요');
+    return;
+  }
+  openMed(null,name);
+}
+
 function viewMeds(){
   var ym=S.mm, all=doseList();
   var items=all.filter(function(d){return String(d.date||'').slice(0,7)===ym;});
@@ -1670,7 +1822,7 @@ function viewMeds(){
     });
     body=out+pagerHtml('meds',items.length,'복용 기록')+'</div>';
   }
-  return medBoxHtml()+
+  return medSearchBoxHtml('tab')+medBoxHtml()+
     '<div class="subbar">'+
       '<button class="nav-b" data-act="mm" data-d="-1" aria-label="이전 달">‹</button>'+
       '<span class="title">'+fmtMonth(ym)+'</span>'+
@@ -2171,10 +2323,11 @@ function paintMedSlots(){
     el.style.display=medSlots[el.getAttribute('data-time-for')]?'':'none';
   });
 }
-function openMed(id){
+function openMed(id,prefill){
   var m=id?readOne('med',id):null;
   var sl=(m&&m.slots)||{}, tm=(m&&m.times)||{};
   medSlots={morning:!!sl.morning,evening:!!sl.evening};
+  var nm=m?String(m.name||''):String(prefill||'');
   openSheet(
     '<div class="sh-bar"></div>'+
     '<div class="sh-head">'+
@@ -2183,7 +2336,8 @@ function openMed(id){
     '</div>'+
     '<form class="form" id="fm" data-id="'+esc(m?m.id:'')+'">'+
       '<label class="field"><span class="fl">약 이름</span>'+
-        '<input type="text" name="m_name" maxlength="40" autocomplete="off" value="'+esc(m?m.name:'')+'" placeholder="예: 프로작 20mg"></label>'+
+        '<input type="text" name="m_name" maxlength="40" autocomplete="off" value="'+esc(nm)+'" placeholder="예: 프로작 20mg"></label>'+
+      (m?'':'<div class="field"><span class="fl">약 이름이 기억 안 나면</span>'+medSearchBoxHtml('sheet')+'</div>')+
       '<div class="field"><span class="fl">먹는 때 — 둘 다 골라도 돼요</span>'+
         '<div class="slot-togs">'+
           '<button type="button" class="slot-tog" data-act="togSlot" data-slot="morning" data-slot-toggle="morning"><span class="g" aria-hidden="true">☀</span>아침</button>'+
@@ -2534,6 +2688,9 @@ document.addEventListener('click',function(e){
     render();
   }
   else if(act==='newMed'){ openMed(null); }
+  else if(act==='medSearch'){ medSearchStart(el.getAttribute('data-where')||'tab'); }
+  else if(act==='medPick'){ medPickFrom(el.getAttribute('data-where')||'tab',el.getAttribute('data-name')); }
+  else if(act==='medMore'){ mqOf(el.getAttribute('data-where')).more=true; medPaint(el.getAttribute('data-where')||'tab'); }
   else if(act==='editMed'){ openMed(el.getAttribute('data-id')); }
   else if(act==='newDose'){ openDose(null,el.getAttribute('data-date')||todayYmd()); }
   else if(act==='editDose'){ openDose(el.getAttribute('data-id')); }
@@ -2675,6 +2832,11 @@ document.addEventListener('change',function(e){
 });
 
 document.addEventListener('keydown',function(e){
+  if(e.key==='Enter'&&e.target&&(e.target.id==='medQ'||e.target.id==='mQ')){
+    e.preventDefault();
+    medSearchStart(e.target.id==='medQ'?'tab':'sheet');
+    return;
+  }
   if(e.key==='Enter'&&e.target&&e.target.name==='d_sub'){
     e.preventDefault();
     addCustomSub();
