@@ -479,6 +479,9 @@ select:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--
 .field{display:flex;flex-direction:column;gap:5px;min-width:0}
 .field.two{flex-direction:row;gap:9px}
 .field.two>label{flex:1;min-width:0;display:flex;flex-direction:column;gap:5px}
+.field.need .fl{color:var(--accent-ink)}
+/* 아주 좁은 화면에서는 처방 날짜 두 칸을 위아래로 */
+@media (max-width:359px){.field.two.dates{flex-direction:column;gap:9px}}
 .fl{font-size:11px;font-weight:700;color:var(--ink-2);letter-spacing:.02em}
 input[type=text],input[type=date],input[type=number],input[type=time],textarea{
   width:100%;padding:9px 11px;border:1px solid var(--rule-2);border-radius:10px;
@@ -619,6 +622,12 @@ textarea.ruled:focus{background-color:var(--card)}
 .med-item .tm.none{font-size:10.5px;font-weight:600;color:var(--ink-3)}
 .ms-empty{margin:0;padding:1px 2px 3px;font-size:11.5px;color:var(--ink-2)}
 .ms-hint{margin:0;padding:7px 2px 1px;font-size:10.5px;color:var(--ink-3);line-height:1.5}
+/* ---- 처방이 끝난 약 + 새 약 등록 ---- */
+.med-new{margin-top:9px;padding:10px 11px 11px;border:1px solid var(--accent);border-radius:11px;
+  background:var(--accent-soft)}
+.med-new .mn-t{font-size:12.5px;font-weight:800;letter-spacing:-.02em;color:var(--accent-ink)}
+.med-new .mn-s{margin-top:2px;font-size:11px;line-height:1.5;color:var(--ink-2);min-width:0}
+.med-new .mn-b{margin-top:9px;width:100%}
 
 /* ---- 내 약: 먹는 시간·시작일 ---- */
 .med-rt{margin-left:auto;flex:none;display:flex;align-items:baseline;gap:6px;min-width:0}
@@ -641,6 +650,7 @@ textarea.ruled:focus{background-color:var(--card)}
   overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ptag{flex:none;font-size:9.5px;font-weight:800;letter-spacing:-.01em;padding:1.5px 6px 2px;
   border-radius:999px;border:1px solid var(--rule-2);color:var(--ink-3);background:var(--card)}
+.ptag.exp{border-color:var(--accent);color:var(--accent-ink);background:var(--accent-soft)}
 .pi-r{display:block;margin:3px 0 0;font-size:10.5px;color:var(--ink-3);
   font-variant-numeric:tabular-nums;letter-spacing:-.01em;white-space:nowrap;
   overflow:hidden;text-overflow:ellipsis}
@@ -1636,8 +1646,29 @@ function medEnd(m){
   var s=String((m&&m.endDate)||'');
   return ymdOk(s)?s:'';
 }
+/* 처방 종료일이 오늘보다 지났는지 — 저장값은 그대로 두고 화면에서만 판단합니다.
+   종료일을 늘리거나 상태를 다시 '복용 중'으로 저장하면 바로 현재 약으로 돌아옵니다. */
+function medExpired(m){
+  var e=medEnd(m);
+  return medState(m)==='on'&&!!e&&e<todayYmd();
+}
+/* 두 날짜 사이의 날수 (b - a) */
+function ymdDiff(a,b){
+  var s=new Date(String(a)+'T00:00:00'),e=new Date(String(b)+'T00:00:00');
+  if(isNaN(s.getTime())||isNaN(e.getTime())) return NaN;
+  return Math.round((e-s)/86400000);
+}
+/* 처방이 최근(7일 안)에 끝났는지 — 끝난 약이 있으면 새 약 등록을 권합니다. */
+function medEndedRecently(m){
+  var d=ymdDiff(medEnd(m),todayYmd());
+  return isFinite(d)&&d>=0&&d<=7;
+}
+/* 지금 실제로 복용 중인 약: 상태가 '복용 중'이고 종료일이 아직 지나지 않은 약 */
+function medOnNow(){
+  return medList().filter(function(m){return medState(m)==='on'&&!medExpired(m);});
+}
 function medPast(){
-  return medList().filter(function(m){return medState(m)!=='on';}).sort(function(a,b){
+  return medList().filter(function(m){return medState(m)!=='on'||medExpired(m);}).sort(function(a,b){
     var d=String(medEnd(b)||medStart(b)).localeCompare(String(medEnd(a)||medStart(a)));
     return d||(num(b.updatedAt)-num(a.updatedAt));
   });
@@ -1648,24 +1679,39 @@ function dotDay(s){var p=String(s||'').split('-');return p.length===3?p[0]+'.'+p
 function medSlotItemHtml(m,slot){
   var t=(m.times&&m.times[slot])?String(m.times[slot]):'';
   var pm=slot==='evening';
-  var sd=shortDay(medStart(m));
+  var sd=shortDay(medStart(m)), ed=shortDay(medEnd(m));
+  var rg=sd?(ed?sd+' ~ '+ed:sd+'~'):'';   /* 12.10 ~ 12.24 / 종료일 없으면 12.10~ */
+  var ttl=dotDay(medStart(m))+(medEnd(m)?' ~ '+dotDay(medEnd(m)):'')+' 처방';
   return '<li><button class="med-item" data-act="editMed" data-id="'+esc(m.id)+'">'+
     '<span class="nm">'+esc(m.name||'이름 없는 약')+'</span>'+
     '<span class="med-rt">'+
       '<span class="tm'+(pm?' pm':'')+(t?'':' none')+'" title="'+esc(t?'먹는 시간':'시간을 정하지 않았어요')+'">'+
         esc(t||'시간 없음')+'</span>'+
-      (sd?'<span class="med-sd" title="'+esc(dotDay(medStart(m))+'부터 복용')+'">'+esc(sd)+'~</span>':'')+
+      (rg?'<span class="med-sd" title="'+esc(ttl)+'">'+esc(rg)+'</span>':'')+
     '</span>'+
   '</button></li>';
 }
 function pastItemHtml(m){
-  var st=medState(m), end=medEnd(m);
+  var st=medState(m), end=medEnd(m), exp=medExpired(m);
   var range=dotDay(medStart(m))+' ~ '+(end?dotDay(end):'');
   return '<li><button class="past-item" data-act="editMed" data-id="'+esc(m.id)+'">'+
     '<span class="pi-top"><span class="pi-nm">'+esc(m.name||'이름 없는 약')+'</span>'+
-      '<span class="ptag">'+(st==='change'?'변경':'중단')+'</span></span>'+
+      '<span class="ptag'+(exp?' exp':'')+'">'+(exp?'기간 종료':(st==='change'?'변경':'중단'))+'</span></span>'+
     '<span class="pi-r">'+esc(range)+'</span>'+
   '</button></li>';
+}
+/* 처방이 끝난 약이 있으면 새 약을 바로 등록할 수 있게 눈에 띄게 알려 줍니다. */
+function medNoticeHtml(on,past){
+  if(!past.length) return '';
+  var exp=past.filter(medExpired), recent=past.filter(medEndedRecently);
+  if(on.length&&!recent.length) return '';
+  var last=exp[0]||recent[0];
+  var nm=String((last&&last.name)||'약'), e=last?medEnd(last):'';
+  return '<div class="med-new">'+
+    '<p class="mn-t">'+(exp.length?'처방 기간이 끝난 약이 있어요':'최근에 처방이 끝난 약이 있어요')+'</p>'+
+    '<p class="mn-s">'+esc(nm+(e?' · '+dotDay(e)+'까지':'')+' — 새 약을 등록할 수 있어요')+'</p>'+
+    '<button type="button" class="btn primary mn-b" data-act="newMed">＋ 새 약 등록</button>'+
+  '</div>';
 }
 function medBoxHtml(){
   var all=medList();
@@ -1674,10 +1720,12 @@ function medBoxHtml(){
   if(!all.length){
     return h+'<p class="ms-empty" style="padding-top:7px">먹는 약을 등록하면 아침·저녁으로 나뉘어 보여요.</p></div>';
   }
-  var on=all.filter(function(m){return medState(m)==='on';});
+  var on=medOnNow();
   var past=medPast();
+  var notice=medNoticeHtml(on,past);
+  h+=notice;
   if(!on.length){
-    h+='<p class="ms-empty" style="padding-top:7px">지금 복용 중인 약이 없어요. 새로 받은 약을 추가해 보세요.</p>';
+    if(!notice) h+='<p class="ms-empty" style="padding-top:7px">지금 복용 중인 약이 없어요. 새로 받은 약을 추가해 보세요.</p>';
   }else{
     [['morning','아침','☀'],['evening','저녁','☾']].forEach(function(s){
       var slot=s[0];
@@ -1703,7 +1751,7 @@ function medBoxHtml(){
       (S.pastOpen?'<ul class="past-list">'+past.map(pastItemHtml).join('')+'</ul>':'')+
     '</div>';
   }
-  h+='<p class="ms-hint">약을 누르면 시작일과 지금 상태(중단·변경)를 고칠 수 있어요.</p>';
+  h+='<p class="ms-hint">약을 누르면 처방 시작일·종료일과 지금 상태(중단·변경)를 고칠 수 있어요.</p>';
   return h+'</div>';
 }
 /* ---------------- 약 검색 (약학정보원) ---------------- */
@@ -2321,7 +2369,7 @@ function paintMedSlots(){
     el.style.display=medSlots[el.getAttribute('data-time-for')]?'':'none';
   });
 }
-/* 지금 상태: 복용 중 / 중단 / 변경. 중단·변경이면 '끝난 날' 칸을 펼칩니다. */
+/* 지금 상태: 복용 중 / 중단 / 변경. 중단·변경이면 처방 종료일을 오늘로 채워 줍니다. */
 function paintMedState(){
   qa('.st-tog').forEach(function(b){
     var on=b.getAttribute('data-status')===medSt;
@@ -2329,7 +2377,7 @@ function paintMedState(){
     b.setAttribute('aria-pressed',on?'true':'false');
   });
   qa('[data-end-for]').forEach(function(el){
-    el.style.display=medSt==='on'?'none':'flex';
+    el.classList.toggle('need',medSt!=='on');
     var inp=q('input[name="m_end"]',el);
     if(inp&&medSt!=='on'&&!inp.value) inp.value=todayYmd();
   });
@@ -2361,16 +2409,20 @@ function openMed(id,prefill){
         '<input type="time" name="m_am" value="'+esc(tm.morning||'')+'"></label>'+
       '<label class="field" data-time-for="evening"><span class="fl">저녁 먹는 시간 (선택)</span>'+
         '<input type="time" name="m_pm" value="'+esc(tm.evening||'')+'"></label>'+
-      '<label class="field"><span class="fl">처방 시작일</span>'+
-        '<input type="date" name="m_start" value="'+esc(sd)+'"></label>'+
+      '<div class="field two dates">'+
+        '<label><span class="fl">처방 시작일</span>'+
+          '<input type="date" name="m_start" value="'+esc(sd)+'"></label>'+
+        '<label class="field" data-end-for="date"><span class="fl">처방 종료일</span>'+
+          '<input type="date" name="m_end" value="'+esc(ed)+'"></label>'+
+      '</div>'+
+      '<p class="hint">처방 종료일은 비워 둘 수 있어요(계속 복용). 종료일이 지나면 이전 처방 약으로 넘어가요.</p>'+
+      (m&&medExpired(m)?'<p class="hint" style="color:var(--accent-ink);margin-top:-6px">이 약은 처방 기간이 끝나 이전 처방 약으로 보여요. 계속 먹는다면 종료일을 늘려 주세요.</p>':'')+
       '<div class="field"><span class="fl">지금 상태</span>'+
         '<div class="st-togs">'+
           '<button type="button" class="st-tog" data-act="pickMedState" data-status="on">복용 중</button>'+
           '<button type="button" class="st-tog" data-act="pickMedState" data-status="stop">중단</button>'+
           '<button type="button" class="st-tog" data-act="pickMedState" data-status="change">변경</button>'+
         '</div></div>'+
-      '<label class="field" data-end-for="past"><span class="fl">끝난 날 (비우면 오늘)</span>'+
-        '<input type="date" name="m_end" value="'+esc(ed)+'"></label>'+
       '<div class="delbox" id="delbox">'+
         '<span>이 약을 목록에서 지울까요? 처방 기록도 함께 지워져요.</span>'+
         '<span class="cf-btns"><button type="button" class="btn sm danger" data-act="doDel" data-kind="med" data-id="'+esc(m?m.id:'')+'">지우기</button>'+
@@ -2394,12 +2446,10 @@ function saveMed(){
   if(!medSlots.morning&&!medSlots.evening){toast('아침이나 저녁을 하나 골라주세요');return;}
   var sd=String(q('input[name="m_start"]',f).value||'').trim();
   if(!ymdOk(sd)) sd=todayYmd();
-  var ed='';
-  if(medSt!=='on'){
-    ed=String(q('input[name="m_end"]',f).value||'').trim();
-    if(!ymdOk(ed)) ed=todayYmd();
-    if(ed<sd){toast('끝난 날이 시작일보다 빨라요');return;}
-  }
+  var ed=String(q('input[name="m_end"]',f).value||'').trim();
+  if(!ymdOk(ed)) ed='';
+  if(medSt!=='on'&&!ed) ed=todayYmd();   /* 중단·변경은 처방이 끝난 날이 있어요 */
+  if(ed&&ed<sd){toast('처방 종료일이 시작일보다 빨라요');return;}
   var prev=f.dataset.id?readOne('med',f.dataset.id):null;
   var rec={
     kind:'med',
@@ -2417,7 +2467,7 @@ function saveMed(){
     updatedAt:Date.now()
   };
   if(saveRec('med',rec)){
-    if(medSt!=='on') S.pastOpen=true;
+    if(medSt!=='on'||medExpired(rec)) S.pastOpen=true;
     closeSheet();
     render();
     toast(f.dataset.id?'약을 고쳤어요':'약을 등록했어요');
