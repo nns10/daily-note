@@ -37,7 +37,6 @@
   --plus:#467A66;
   --minus:#B8505C;
   --bar-fill:linear-gradient(90deg,#F2A2BC,#DE7795);
-  --star:#BE8B2F;
   --am:#D98B4E; --am-soft:#FFF0E2; --am-line:#F1CDA9; --am-ink:#8A4A18;
   --pm:#8B84C6; --pm-soft:#F0EEFB; --pm-line:#D3CBEF; --pm-ink:#4E4785;
   --grain:rgba(196,86,120,.10);
@@ -67,7 +66,6 @@ html[data-theme="dark"]{
   --plus:#9BD8B7;
   --minus:#F3AAB2;
   --bar-fill:linear-gradient(90deg,#F8C2D2,#EFA0B8);
-  --star:#F0C070;
   --am:#F0BC8B; --am-soft:#3B2A20; --am-line:#6A4A31; --am-ink:#F6C79A;
   --pm:#B7AFEC; --pm-soft:#2B2740; --pm-line:#4B4467; --pm-ink:#CFC8F7;
   --grain:rgba(255,210,225,.055);
@@ -83,7 +81,7 @@ html[data-theme="dark"]{
     --rule:#3F2A33; --rule-2:#573A44; --margin-line:#7A4A58;
     --accent:#F49BB2; --accent-ink:#F7B3C4; --accent-soft:#3A2430;
     --btn:#EFA2BB; --btn-line:#E28CA7; --on-accent:#3B1120;
-    --plus:#9BD8B7; --minus:#F3AAB2; --star:#F0C070;
+    --plus:#9BD8B7; --minus:#F3AAB2;
     --am:#F0BC8B; --am-soft:#3B2A20; --am-line:#6A4A31; --am-ink:#F6C79A;
     --pm:#B7AFEC; --pm-soft:#2B2740; --pm-line:#4B4467; --pm-ink:#CFC8F7;
     --bar-fill:linear-gradient(90deg,#F8C2D2,#EFA0B8);
@@ -287,6 +285,9 @@ html[data-theme="dark"] .vol-dot{background:#E58BA6;
 .bm-h b.bm-t{flex:0 1 auto;min-width:0;font-family:var(--sans);font-size:13.5px;font-weight:700;line-height:1.35;
   letter-spacing:-.02em;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .bm-a{font-size:11.5px;color:var(--ink-3)}
+.bm-n{display:block;margin-top:3px;font-size:11.5px;color:var(--ink-2);line-height:1.45;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  padding-left:7px;border-left:2px solid var(--btn-line)}
 .badge{flex:none;font-size:10px;font-weight:700;padding:2px 6px;border-radius:999px;
   border:1px solid var(--rule-2);color:var(--ink-2);white-space:nowrap;margin-top:1px}
 .badge.reading{color:var(--accent-ink);border-color:var(--accent);background:var(--accent-soft)}
@@ -296,7 +297,6 @@ html[data-theme="dark"] .vol-dot{background:#E58BA6;
 .bar.thin{height:5px;margin:5px 0 3px}
 .bm-meta{display:flex;align-items:center;justify-content:space-between;gap:6px;
   font-size:10.5px;color:var(--ink-3);font-variant-numeric:tabular-nums}
-.stars-show{color:var(--star);font-size:11px;letter-spacing:.5px}
 
 /* ============ list / search ============ */
 .subbar{display:flex;align-items:center;gap:6px;margin-bottom:12px}
@@ -584,10 +584,6 @@ textarea.ruled:focus{background-color:var(--card)}
 .amt-row .won{flex:none;font-size:13px;font-weight:700;color:var(--ink-2)}
 .amt-row:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
 
-.stars{display:flex;gap:3px}
-.star{font-size:25px;line-height:1;color:var(--rule-2);padding:0 1px;transition:color .12s}
-.star.on{color:var(--star)}
-
 .sh-actions{display:flex;gap:7px;align-items:center;margin-top:4px;padding-top:13px;border-top:1px solid var(--rule)}
 .sh-actions .grow{flex:1}
 .sh-actions .btn{flex:none;min-width:84px;padding:10px 14px;font-size:13px}
@@ -717,6 +713,10 @@ textarea.ruled:focus{background-color:var(--card)}
   background:linear-gradient(180deg,var(--btn-line),var(--accent));opacity:.9}
 .rfind.plain{background:transparent;border-style:dashed}
 .rfind.plain::before{display:none}
+.orline{display:flex;align-items:center;gap:9px;margin:0 1px 12px;color:var(--ink-3);
+  font-size:10.5px;font-weight:700;letter-spacing:.01em}
+.orline::before,.orline::after{content:'';flex:1 1 auto;height:1px;background:var(--rule-2);min-width:8px}
+.orline span{flex:0 1 auto;min-width:0;text-align:center}
 .rf-head{display:flex;align-items:baseline;gap:6px;margin:0 0 7px;padding-left:2px}
 .rf-head b{font-size:13px;font-weight:700;letter-spacing:-.02em}
 .rf-head .st{margin-left:auto;font-size:10.5px;font-weight:700;color:var(--ink-2);font-variant-numeric:tabular-nums}
@@ -1320,26 +1320,25 @@ function ledgerRows(items,dayBreak){
   out+='</ul>';
   return out;
 }
-function bookVol(b,ord){
+function bookVol(b){
   var v=num(b&&b.vol);
-  if(v>0) return v;
-  return num(ord)>0?num(ord):0;
+  return v>0?v:0;
 }
 function volHtml(v){
   if(!(num(v)>0)) return '';
   return '<span class="vol" aria-label="'+nf(v)+'권"><b>'+nf(v)+'</b><em>권</em></span>';
 }
-function starStr(r){var n=Math.max(0,Math.min(5,Math.round(num(r))));return '★★★★★'.slice(0,n)+'☆☆☆☆☆'.slice(0,5-n);}
-function bookCard(b,ord){
+function bookCard(b){
   var st=b.status||'reading';
+  var memo=String(b.note||'').trim();
   return '<button class="book" data-act="editBook" data-id="'+esc(b.id)+'">'+
     '<span class="vol-dot" aria-hidden="true"></span>'+
     '<span class="bm">'+
       '<span class="bm-top"><span class="bm-h"><b class="bm-t">'+esc(b.title||'제목 없는 책')+'</b>'+
-        volHtml(bookVol(b,ord))+'</span>'+
+        volHtml(bookVol(b))+'</span>'+
         '<span class="badge '+st+'">'+esc(ST[st]||'')+'</span></span>'+
       '<span class="bm-a">'+esc(b.author||'저자 미상')+'</span>'+
-      (num(b.rating)?'<span class="stars-show">'+starStr(b.rating)+'</span>':'')+
+      (memo?'<span class="bm-n">'+esc(memo)+'</span>':'')+
     '</span>'+
   '</button>';
 }
@@ -1349,7 +1348,7 @@ function matchDiary(en,qq){
   var hay=(en.title||'')+' '+(en.body||'')+' '+subMoodsOf(en).join(' ');
   return hay.toLowerCase().indexOf(qq)>=0;
 }
-function matchBook(b,qq){return ((b.title||'')+' '+(b.author||'')+' '+(b.quote||'')+' '+(b.note||'')).toLowerCase().indexOf(qq)>=0;}
+function matchBook(b,qq){return ((b.title||'')+' '+(b.author||'')+' '+(b.note||'')).toLowerCase().indexOf(qq)>=0;}
 function bookDate(b){
   if(b&&b.status==='done'&&b.finishedAt) return String(b.finishedAt);
   var t=num(b&&b.createdAt);
@@ -1567,11 +1566,9 @@ function booksBodyHtml(){
     return chipRow+info+emptyBtn('newBook','','📚',title,
       '읽는 책, 다 읽은 책, 읽고 싶은 책을 한곳에 모아둘 수 있어요.');
   }
-  var ord={};
-  all.forEach(function(b,i){ord[b.id]=i+1;});
   var pg=pgSlice('books',items);
   return chipRow+info+'<div id="pgTop-books" class="shelf">'+pg.rows.map(function(b){
-    return bookCard(b,ord[b.id]);
+    return bookCard(b);
   }).join('')+'</div>'+pagerHtml('books',items.length,'서재');
 }
 
@@ -2424,17 +2421,11 @@ function ridiFill(i){
 
 /* ================= sheets: book ================= */
 function bookVolForm(b){
-  if(!b) return String(bookList().length+1);
-  if(num(b.vol)) return nf(b.vol);
-  // 아직 권 수를 적지 않은 책은 카드에 보이는 서재 순번을 그대로 채워 둡니다.
-  var list=bookList();
-  for(var i=0;i<list.length;i++){ if(list[i].id===b.id) return String(i+1); }
-  return '';
+  return b&&num(b.vol)?nf(b.vol):'';
 }
 function openBook(id){
   var b=id?readOne('book',id):null;
   var st=b?(b.status||'reading'):'reading';
-  var rating=b?num(b.rating):0;
   rfReset();
   openSheet(
     '<div class="sh-bar"></div>'+
@@ -2443,6 +2434,7 @@ function openBook(id){
       '<button class="x" data-act="closeSheet" aria-label="닫기">✕</button>'+
     '</div>'+
     ridiFindHtml()+
+    (HAS_BACKEND?'<div class="orline"><span>또는 직접 적기 (일반소설 등)</span></div>':'')+
     '<form class="form" id="fb" data-id="'+esc(b?b.id:'')+'">'+
       '<label class="field"><span class="fl">제목</span>'+
         '<input type="text" name="b_title" value="'+esc(b?b.title:'')+'" placeholder="책 제목" maxlength="90"></label>'+
@@ -2455,16 +2447,9 @@ function openBook(id){
           }).join('')+
         '</div></div>'+
       '<label class="field"><span class="fl">몇 권</span>'+
-        '<input type="text" name="b_vol" inputmode="numeric" autocomplete="off" maxlength="4" value="'+esc(bookVolForm(b))+'" placeholder="예: 3"></label>'+
-      '<p class="hint" style="margin:-6px 2px 0">서재 순서대로 채워두었어요. 숫자를 바꾸면 그 권으로 보여요.</p>'+
-      '<div class="field"><span class="fl">별점</span>'+
-        '<div class="stars" data-pick="rating" data-val="'+rating+'">'+
-          [1,2,3,4,5].map(function(i){
-            return '<button type="button" class="star'+(i<=rating?' on':'')+'" data-pick-val="'+i+'" aria-label="별점 '+i+'">★</button>';
-          }).join('')+
-        '</div></div>'+
-      '<label class="field"><span class="fl">감상</span>'+
-        '<textarea name="b_note" rows="3" placeholder="읽고 든 생각">'+esc(b?b.note:'')+'</textarea></label>'+
+        '<input type="text" name="b_vol" inputmode="numeric" autocomplete="off" maxlength="4" value="'+esc(bookVolForm(b))+'" placeholder="단권이면 비워두세요"></label>'+
+      '<label class="field"><span class="fl">한 줄 메모</span>'+
+        '<input type="text" name="b_note" autocomplete="off" maxlength="60" value="'+esc(b&&b.note?String(b.note):'')+'" placeholder="남길 메모가 있으면 적어 주세요 (선택)"></label>'+
       '<div class="delbox" id="delbox">'+
         '<span>이 책을 서재에서 지울까요?</span>'+
         '<span class="cf-btns"><button type="button" class="btn sm danger" data-act="doDel" data-kind="book" data-id="'+esc(b?b.id:'')+'">지우기</button>'+
@@ -2490,7 +2475,6 @@ function saveBook(){
   var st=stBox.dataset.val||'reading';
   if(!ST[st]) st='reading';
   var vol=num(digits(q('input[name="b_vol"]',f).value));
-  var rating=num(q('[data-pick="rating"]',f).dataset.val);
   var rec={
     kind:'book',
     id:f.dataset.id||uid('bk'),
@@ -2499,12 +2483,11 @@ function saveBook(){
     cover:prev&&prev.cover?String(prev.cover):'',
     status:st,
     vol:vol,
-    rating:rating,
-    quote:prev&&prev.quote?String(prev.quote):'',
-    note:q('textarea[name="b_note"]',f).value.trim(),
+    note:q('input[name="b_note"]',f).value.trim(),
     createdAt:prev?num(prev.createdAt):Date.now(),
     updatedAt:Date.now()
   };
+  // 별점(rating)·인용구(quote)는 더 이상 쓰지 않지만, 예전 기록에 남아 있던 값은 지우지 않고 그대로 둡니다.
   // 쪽수(page/total/cur/tot)는 더 이상 쓰지 않지만, 예전 기록에 남아 있던 값은 지우지 않고 그대로 둡니다.
   if(prev){
     for(var pk in prev){
@@ -2747,12 +2730,10 @@ document.addEventListener('click',function(e){
     var box=pk.closest('[data-pick]');
     if(box && !box.hasAttribute('disabled')){
       var val=pk.getAttribute('data-pick-val');
-      var multi=box.getAttribute('data-pick')==='rating';
-      if(multi && num(box.dataset.val)===num(val)) val='0';
       box.dataset.val=val;
       qa('[data-pick-val]',box).forEach(function(b){
         var v=b.getAttribute('data-pick-val');
-        b.classList.toggle('on',multi?(num(v)<=num(val)&&num(val)>0):(v===val));
+        b.classList.toggle('on',v===val);
         if(b.hasAttribute('aria-pressed')) b.setAttribute('aria-pressed',b.classList.contains('on')?'true':'false');
       });
       if(box.getAttribute('data-pick')==='type'){
@@ -2763,7 +2744,6 @@ document.addEventListener('click',function(e){
           catBox.innerHTML=catChips(val,first);
         }
       }
-      if(box.getAttribute('data-pick')==='rating') paintStarAria(box,val);
       if(box.getAttribute('data-pick')==='mood'){
         subOpen=false;
         renderSubPicker();
@@ -2899,12 +2879,6 @@ document.addEventListener('click',function(e){
   else if(act==='export'){ exportJson(); }
   else if(act==='import'){ document.getElementById('importFile').click(); }
 });
-function paintStarAria(box,val){
-  qa('[data-pick-val]',box).forEach(function(b){
-    b.setAttribute('aria-pressed',num(b.getAttribute('data-pick-val'))<=num(val)?'true':'false');
-  });
-}
-
 function syncClearBtn(t){
   var clr=q('.search .clr');
   var has=t.value.length>0;
