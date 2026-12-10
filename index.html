@@ -1700,15 +1700,17 @@ function pastItemHtml(m){
     '<span class="pi-r">'+esc(range)+'</span>'+
   '</button></li>';
 }
-/* 처방이 끝난 약이 있으면 새 약을 바로 등록할 수 있게 눈에 띄게 알려 줍니다. */
+/* 처방 기간이 끝난 약이 있으면 새 약을 바로 등록할 수 있게 눈에 띄게 알려 줍니다.
+   직접 '중단·변경'으로 정리한 약은 알리지 않고, 종료일이 지나서 끝난 처방만 알립니다. */
 function medNoticeHtml(on,past){
   if(!past.length) return '';
-  var exp=past.filter(medExpired), recent=past.filter(medEndedRecently);
+  var exp=past.filter(medExpired), recent=exp.filter(medEndedRecently);
   if(on.length&&!recent.length) return '';
-  var last=exp[0]||recent[0];
-  var nm=String((last&&last.name)||'약'), e=last?medEnd(last):'';
+  var last=on.length?recent[0]:(exp[0]||past[0]);
+  if(!last) return '';
+  var nm=String(last.name||'약'), e=medEnd(last);
   return '<div class="med-new">'+
-    '<p class="mn-t">'+(exp.length?'처방 기간이 끝난 약이 있어요':'최근에 처방이 끝난 약이 있어요')+'</p>'+
+    '<p class="mn-t">'+(exp.length?'처방 기간이 끝난 약이 있어요':'지금 복용 중인 약이 없어요')+'</p>'+
     '<p class="mn-s">'+esc(nm+(e?' · '+dotDay(e)+'까지':'')+' — 새 약을 등록할 수 있어요')+'</p>'+
     '<button type="button" class="btn primary mn-b" data-act="newMed">＋ 새 약 등록</button>'+
   '</div>';
