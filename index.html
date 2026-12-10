@@ -710,6 +710,48 @@ textarea.ruled:focus{background-color:var(--card)}
 .ms-links{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .ms-more{width:100%;margin-top:8px}
 
+/* ---- 내 리디 서재에서 찾기 ---- */
+.rfind{position:relative;min-width:0;margin-bottom:14px;padding:10px 11px 11px 13px;
+  border:1px solid var(--rule-2);border-radius:12px;background:var(--accent-soft)}
+.rfind::before{content:'';position:absolute;left:0;top:9px;bottom:9px;width:4px;border-radius:4px;
+  background:linear-gradient(180deg,var(--btn-line),var(--accent));opacity:.9}
+.rfind.plain{background:transparent;border-style:dashed}
+.rfind.plain::before{display:none}
+.rf-head{display:flex;align-items:baseline;gap:6px;margin:0 0 7px;padding-left:2px}
+.rf-head b{font-size:13px;font-weight:700;letter-spacing:-.02em}
+.rf-head .st{margin-left:auto;font-size:10.5px;font-weight:700;color:var(--ink-2);font-variant-numeric:tabular-nums}
+.rf-row{display:flex;align-items:center;gap:6px;min-width:0}
+.rf-row input[type="text"]{flex:1;min-width:0;padding:9px 10px;border:1px solid var(--rule-2);
+  border-radius:10px;background:var(--card);font-size:13.5px}
+.rf-row input[type="text"]::placeholder{color:var(--ink-3)}
+.rf-row input[type="text"]:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 2px var(--card)}
+.rf-note{margin:6px 0 0;font-size:11px;line-height:1.55;color:var(--ink-2)}
+.rf-note:first-child{margin-top:0}
+.rf-list{margin-top:7px;border-top:1px dashed var(--rule-2);padding-top:2px}
+.rf-item{display:block;width:100%;text-align:left;min-width:0;padding:7px 3px 7px 2px;border-radius:8px}
+.rf-item+.rf-item{border-top:1px dashed var(--rule)}
+.rf-item:active{background:var(--card)}
+.rf-t{display:flex;align-items:baseline;gap:6px;min-width:0}
+.rf-nm{flex:1;min-width:0;font-size:12.5px;font-weight:700;letter-spacing:-.02em;line-height:1.35;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rf-v{flex:none;font-size:9.5px;font-weight:800;letter-spacing:-.01em;padding:1px 6px 1.5px;
+  border-radius:999px;border:1px solid var(--vol-line);background:var(--vol-bg);color:var(--vol-ink);
+  font-variant-numeric:tabular-nums}
+.rf-tag{flex:none;font-size:9.5px;font-weight:800;color:var(--ink-3)}
+.rf-tag.done{color:var(--accent-ink)}
+.rf-s{display:flex;align-items:baseline;gap:6px;margin-top:1px;min-width:0}
+.rf-a{flex:1;min-width:0;font-size:10.5px;color:var(--ink-2);
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rf-go{flex:none;font-size:9.5px;font-weight:800;color:var(--accent-ink)}
+.rf-more{width:100%;margin-top:8px}
+.rf-chosen{display:flex;align-items:center;gap:6px;width:100%;min-width:0;text-align:left;
+  padding:7px 9px;border-radius:9px;background:var(--card);border:1px solid var(--rule-2)}
+.rf-chosen:active{background:var(--page)}
+.rf-chosen .ck{flex:none;font-size:11px;font-weight:800;color:var(--accent)}
+.rf-chosen .ct{flex:1;min-width:0;font-size:12px;font-weight:700;letter-spacing:-.02em;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rf-chosen .cg{flex:none;font-size:10px;font-weight:800;color:var(--accent-ink);font-variant-numeric:tabular-nums}
+
 /* ============ toast ============ */
 .toast{position:fixed;left:50%;bottom:calc(26px + env(safe-area-inset-bottom));z-index:80;
   transform:translate(-50%,12px);opacity:0;pointer-events:none;transition:.22s;
@@ -2258,6 +2300,128 @@ function delBudget(){
   toast('예산을 지웠어요');
 }
 
+/* ---------------- 내 리디 서재에서 찾기 ---------------- */
+/* 백엔드(/api/load)가 있는 피클 앱에서만 서재를 불러옵니다. GitHub Pages처럼 서버가
+   없는 화면에서는 짧은 안내만 보이고, 아래 직접 입력은 그대로 됩니다. */
+var HAS_BACKEND=!!(window.initialData&&window.initialData.backend);
+var RF_SHOW=6;
+var RF={q:'',loading:false,done:false,items:[],total:0,recent:true,err:'',chosen:null,more:false};
+var rfToken=0,rfTimer=0;
+function rfReset(){RF={q:'',loading:false,done:false,items:[],total:0,recent:true,err:'',chosen:null,more:false};}
+function rfStatus(){
+  if(RF.loading) return '찾는 중…';
+  if(!RF.done||RF.err||RF.chosen) return '';
+  if(RF.recent) return '최근 산 책 '+RF.items.length+'권';
+  return RF.total?RF.total+'작품 찾음':'';
+}
+function rfItemHtml(it,idx){
+  var n=num(it.n),tag=it.done?'완독':'읽는 중';
+  var meta=[String(it.author||'저자 미상'),String(it.publisher||'')].filter(function(s){return s;}).join(' · ');
+  return '<button type="button" class="rf-item" data-act="ridiPick" data-i="'+idx+'" '+
+      'aria-label="'+esc(String(it.title||''))+' 불러오기">'+
+    '<span class="rf-t"><b class="rf-nm">'+esc(it.title||'')+'</b>'+
+      (n>0?'<span class="rf-v">'+nf(n)+'권</span>':'')+
+      '<span class="rf-tag'+(it.done?' done':'')+'">'+tag+'</span></span>'+
+    '<span class="rf-s"><span class="rf-a">'+esc(meta)+'</span>'+
+      '<span class="rf-go">불러오기</span></span>'+
+  '</button>';
+}
+function rfOutHtml(){
+  if(RF.chosen){
+    var c=RF.chosen;
+    return '<button type="button" class="rf-chosen" data-act="ridiAgain">'+
+      '<span class="ck">✓</span><span class="ct">'+esc(c.title||'')+'</span>'+
+      '<span class="cg">'+(num(c.n)>0?nf(num(c.n))+'권':'')+'</span>'+
+      '<span class="rf-go">다시 고르기</span></button>'+
+      '<p class="rf-note">제목·저자·권수·상태를 채웠어요. 아래에서 고친 뒤 저장해 주세요.</p>';
+  }
+  if(RF.loading) return '<p class="rf-note">서재를 뒤지는 중이에요…</p>';
+  if(RF.err){
+    return '<p class="rf-note">'+esc(RF.err)+'</p>'+
+      (HAS_BACKEND?'<button type="button" class="btn sm rf-more" data-act="ridiRetry">다시 불러오기</button>':'');
+  }
+  if(!RF.done) return '';
+  if(!RF.items.length){
+    return '<p class="rf-note">‘'+esc(clip(RF.q,24))+'’로는 서재에 없어요. 제목을 줄여 보거나 아래에 직접 적어 주세요.</p>';
+  }
+  var show=RF.more?RF.items:RF.items.slice(0,RF_SHOW);
+  var out='<div class="rf-list">'+show.map(rfItemHtml).join('')+'</div>';
+  if(RF.items.length>show.length){
+    out+='<button type="button" class="btn sm rf-more" data-act="ridiMore">나머지 '+
+      (RF.items.length-show.length)+'권 더 보기</button>';
+  }
+  return out;
+}
+function rfPaint(){
+  var out=document.getElementById('rfOut');
+  if(out) out.innerHTML=rfOutHtml();
+  var st=document.getElementById('rfSt');
+  if(st) st.textContent=rfStatus();
+}
+function ridiFindHtml(){
+  if(!HAS_BACKEND){
+    return '<div class="rfind plain">'+
+      '<div class="rf-head"><b>📚 내 리디 서재에서 찾기</b></div>'+
+      '<p class="rf-note" style="margin:0">이 웹 화면에선 리디 서재를 바로 불러올 수 없어요. 피클 앱의 기록 수첩에서 열면 서재에서 책을 찾아 담을 수 있어요.</p>'+
+    '</div>';
+  }
+  return '<div class="rfind">'+
+    '<div class="rf-head"><b>📚 내 리디 서재에서 찾기</b><span class="st" id="rfSt">'+rfStatus()+'</span></div>'+
+    '<div class="rf-row">'+
+      '<input type="text" id="rfQ" name="rfq" value="'+esc(RF.q)+'" placeholder="책 제목이나 작가로 찾기" '+
+        'autocomplete="off" enterkeyhint="search" aria-label="내 리디 서재에서 책 찾기">'+
+    '</div>'+
+    '<div id="rfOut">'+rfOutHtml()+'</div>'+
+  '</div>';
+}
+function ridiLoad(q){
+  if(!HAS_BACKEND){rfPaint();return;}
+  var Q=String(q==null?RF.q:q).replace(/\s+/g,' ').trim().slice(0,60);
+  RF.q=Q; RF.chosen=null; RF.err=''; RF.more=false;
+  RF.loading=true; RF.done=false; RF.items=[]; RF.total=0;
+  rfPaint();
+  var token=++rfToken;
+  fetch('api/ridi-search?q='+encodeURIComponent(Q)).then(function(r){
+    if(!r.ok) throw new Error('http '+r.status);
+    return r.json();
+  }).then(function(d){
+    if(token!==rfToken) return;
+    RF.loading=false; RF.done=true;
+    if(!d||d.ok===false){
+      RF.err=String((d&&d.message)||'리디 서재 목록을 지금 불러오지 못했어요. 아래에 직접 적어 주세요.');
+      rfPaint(); return;
+    }
+    RF.items=Array.isArray(d.items)?d.items:[];
+    RF.total=num(d.total);
+    RF.recent=!!d.recent;
+    rfPaint();
+  }).catch(function(){
+    if(token!==rfToken) return;
+    RF.loading=false; RF.done=true; RF.items=[];
+    RF.err='리디 서재 목록을 지금 불러오지 못했어요. 아래에 직접 적어 주세요.';
+    rfPaint();
+  });
+}
+function ridiFill(i){
+  var it=RF.items[num(i)];
+  var f=document.getElementById('fb');
+  if(!it||!f) return;
+  var ti=q('input[name="b_title"]',f);  if(ti) ti.value=String(it.title||'');
+  var au=q('input[name="b_author"]',f); if(au) au.value=String(it.author||'');
+  var vo=q('input[name="b_vol"]',f);    if(vo) vo.value=num(it.n)>0?nf(num(it.n)):'';
+  var box=q('[data-pick="status"]',f);
+  var st=it.done?'done':'reading';
+  if(box){
+    box.dataset.val=st;
+    qa('[data-pick-val]',box).forEach(function(b){
+      b.classList.toggle('on',b.getAttribute('data-pick-val')===st);
+    });
+  }
+  RF.chosen=it;
+  rfPaint();
+  toast('리디 서재에서 불러왔어요 — 확인하고 저장해요');
+}
+
 /* ================= sheets: book ================= */
 function bookVolForm(b){
   if(!b) return String(bookList().length+1);
@@ -2271,12 +2435,14 @@ function openBook(id){
   var b=id?readOne('book',id):null;
   var st=b?(b.status||'reading'):'reading';
   var rating=b?num(b.rating):0;
+  rfReset();
   openSheet(
     '<div class="sh-bar"></div>'+
     '<div class="sh-head">'+
       '<div><p class="kicker">Books</p><h2>'+(b?'책 고쳐 쓰기':'책 놓기')+'</h2></div>'+
       '<button class="x" data-act="closeSheet" aria-label="닫기">✕</button>'+
     '</div>'+
+    ridiFindHtml()+
     '<form class="form" id="fb" data-id="'+esc(b?b.id:'')+'">'+
       '<label class="field"><span class="fl">제목</span>'+
         '<input type="text" name="b_title" value="'+esc(b?b.title:'')+'" placeholder="책 제목" maxlength="90"></label>'+
@@ -2311,6 +2477,8 @@ function openBook(id){
       '</div>'+
     '</form>'
   );
+  /* 시트를 열면 서재의 최근 산 책부터 바로 보여 줍니다. */
+  if(HAS_BACKEND) ridiLoad('');
 }
 function saveBook(){
   var f=document.getElementById('fb');
@@ -2677,6 +2845,13 @@ document.addEventListener('click',function(e){
   else if(act==='editLedger'){ openLedger(el.getAttribute('data-id')); }
   else if(act==='newBook'){ openBook(null); }
   else if(act==='editBook'){ openBook(el.getAttribute('data-id')); }
+  else if(act==='ridiPick'){ ridiFill(el.getAttribute('data-i')); }
+  else if(act==='ridiMore'){ RF.more=true; rfPaint(); }
+  else if(act==='ridiAgain'){
+    RF.chosen=null; RF.more=false; rfPaint();
+    var rq=document.getElementById('rfQ'); if(rq){ try{rq.focus();}catch(e){} }
+  }
+  else if(act==='ridiRetry'){ ridiLoad(RF.q); }
   else if(act==='newBudget'||act==='editBudget'){ openBudget(); }
   else if(act==='bgQuick'){
     var f2=document.getElementById('fg');
@@ -2774,6 +2949,14 @@ document.addEventListener('input',function(e){
     t.value=v?nf(v):'';
     return;
   }
+  if(t.id==='rfQ'){
+    RF.q=t.value;
+    if(RF.chosen){RF.chosen=null;}
+    clearTimeout(rfTimer);
+    var rv=t.value;
+    rfTimer=setTimeout(function(){ ridiLoad(rv); },220);
+    return;
+  }
 });
 
 document.addEventListener('change',function(e){
@@ -2782,6 +2965,12 @@ document.addEventListener('change',function(e){
 });
 
 document.addEventListener('keydown',function(e){
+  if(e.key==='Enter'&&e.target&&e.target.id==='rfQ'){
+    e.preventDefault();
+    clearTimeout(rfTimer);
+    ridiLoad(e.target.value);
+    return;
+  }
   if(e.key==='Enter'&&e.target&&(e.target.id==='medQ'||e.target.id==='mQ')){
     e.preventDefault();
     medSearchStart(e.target.id==='medQ'?'tab':'sheet');
