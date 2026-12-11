@@ -1,7 +1,7 @@
 {
   "name": "기록 수첩",
   "short_name": "기록 수첩",
-  "description": "오늘의 마음, 감정일기, 가계부, 독서 기록을 한 곳에 담는 수첩",
+  "description": "오늘의 마음, 감정일기, 가계부, 독서 기록, 먹는 약까지 한 곳에 담는 수첩",
   "lang": "ko",
   "dir": "ltr",
   "start_url": "./",
@@ -9,8 +9,8 @@
   "display": "standalone",
   "display_override": ["standalone", "minimal-ui"],
   "orientation": "any",
-  "background_color": "#FDF0F4",
-  "theme_color": "#FDF0F4",
+  "background_color": "#FBEDE2",
+  "theme_color": "#FBEDE2",
   "icons": [
     {
       "src": "icon-192.png",

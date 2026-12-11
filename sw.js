@@ -4,7 +4,7 @@
    · 그 밖의 같은 사이트 파일: 캐시 우선 → 없으면 네트워크(받은 것은 캐시에 저장)
    인터넷이 없어도 마지막으로 연 수첩이 열리고, 온라인일 때는 항상 최신 화면을 받습니다. */
 
-const VERSION = 'daily-note-v1';
+const VERSION = 'daily-note-v2';
 const CACHE = `${VERSION}-assets`;
 
 const PRECACHE = [
@@ -13,7 +13,20 @@ const PRECACHE = [
   './manifest.webmanifest',
   './icon-192.png',
   './icon-512.png',
-  './apple-touch-icon.png'
+  './apple-touch-icon.png',
+  './stickers/gingham-bow.png',
+  './stickers/gingham-tape.png',
+  './stickers/strawberry.png',
+  './stickers/jam-toast.png',
+  './stickers/strawberry-basket.png',
+  './stickers/apple-mascot.png',
+  './stickers/strawberry-shortcake.png',
+  './stickers/strawberry-daifuku.png',
+  './stickers/toast-duo.png',
+  './stickers/cream-cookie.png',
+  './stickers/strawberry-macaron.png',
+  './stickers/strawberry-clock.png',
+  './stickers/strawberry-milk.png'
 ];
 
 self.addEventListener('install', (event) => {
@@ -76,7 +89,7 @@ self.addEventListener('fetch', (event) => {
             cached ||
             new Response(
               '<!doctype html><meta charset="utf-8"><title>기록 수첩</title>' +
-                '<body style="background:#FDF0F4;color:#3A2229;font-family:system-ui;' +
+                '<body style="background:#FBEDE2;color:#3E2027;font-family:system-ui;' +
                 'display:flex;align-items:center;justify-content:center;height:100vh;margin:0">' +
                 '<p>지금은 오프라인이라 수첩을 열 수 없어요. 연결된 뒤 다시 열어 주세요.</p>',
               { headers: { 'Content-Type': 'text/html; charset=utf-8' } }
