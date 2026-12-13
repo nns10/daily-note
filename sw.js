@@ -4,7 +4,7 @@
    · 그 밖의 같은 사이트 파일: 캐시 우선 → 없으면 네트워크(받은 것은 캐시에 저장)
    인터넷이 없어도 마지막으로 연 수첩이 열리고, 온라인일 때는 항상 최신 화면을 받습니다. */
 
-const VERSION = 'daily-note-v3';
+const VERSION = 'daily-note-v4';
 const CACHE = `${VERSION}-assets`;
 
 const PRECACHE = [
@@ -14,7 +14,10 @@ const PRECACHE = [
   './icon-192.png',
   './icon-512.png',
   './apple-touch-icon.png',
-  './cover-night.jpg'
+  './zen-hands.jpg',
+  './zen-sky.jpg',
+  './zen-lotus.jpg',
+  './zen-buddha.jpg'
 ];
 
 self.addEventListener('install', (event) => {
@@ -77,7 +80,7 @@ self.addEventListener('fetch', (event) => {
             cached ||
             new Response(
               '<!doctype html><meta charset="utf-8"><title>기록 수첩</title>' +
-                '<body style="background:#120C17;color:#F7EEF2;font-family:system-ui;' +
+                '<body style="background:#F1EDE3;color:#1E1E1E;font-family:system-ui;' +
                 'display:flex;align-items:center;justify-content:center;height:100vh;margin:0">' +
                 '<p>지금은 오프라인이라 수첩을 열 수 없어요. 연결된 뒤 다시 열어 주세요.</p>',
               { headers: { 'Content-Type': 'text/html; charset=utf-8' } }
