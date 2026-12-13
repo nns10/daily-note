@@ -978,8 +978,8 @@ input[type=date]::-webkit-calendar-picker-indicator{opacity:.6}
 .cat.on{color:var(--ink);box-shadow:inset 0 0 0 1.4px var(--c),0 1px 0 rgba(30,30,30,.06)}
 .pick-b{background:var(--card);border:1.1px solid var(--rule-2);color:var(--ink-2);border-radius:8px}
 .pick-b.on{background:var(--accent-soft);border-color:var(--accent);color:var(--accent-ink)}
-.pick.moods .pick-b.on{background:var(--c);border-color:#1E1E1E;color:#1E1E1E;
-  box-shadow:2px 2px 0 rgba(30,30,30,.22)}
+.pick.moods .pick-b.on{background:var(--ac,var(--c,var(--accent)));border-color:#1E1E1E;
+  color:#1E1E1E;box-shadow:2px 2px 0 rgba(30,30,30,.22)}
 .pick.moods .pick-b.on em{color:#1E1E1E;opacity:.9}
 .theme-sub{background:var(--card);border:1.1px solid var(--rule-2);color:var(--ink-2);border-radius:999px}
 .theme-sub.on{background:var(--c,var(--accent));border-color:#1E1E1E;color:#1E1E1E}
@@ -1188,12 +1188,13 @@ var THEME_KEY='dn:theme';
 var BUDGET_KEY='dn:budget';
 var WEEK=['일','월','화','수','목','금','토'];
 /* 감정일기 감정 — 저장값은 이모지 이름(id). 예전 일기의 숫자 mood(1~5)도 아래 LEGACY_MOOD로 읽습니다.
-   14가지 대표 감정을 기분이 좋은 쪽에서 예민한 쪽으로 차례대로 늘어놓고,
+   15가지 대표 감정을 기분이 좋은 쪽에서 예민한 쪽으로 차례대로 늘어놓고,
    각 감정마다 그 결에 맞는 세부 감정(subs)을 붙였습니다.
    일기에는 subMoods:['서운함','지침'] 처럼 낱말로 저장합니다. */
 var EMOS=[
   /* 기분 좋을 때 */
   {id:'joy',e:'😊',n:'기쁨',c:'#D9738C',subs:['즐거움','후련함','상쾌함','신남','만족감']},
+  {id:'fun',e:'😆',n:'재미·흥미',c:'#9FBF4F',subs:['재미있음','웃김','흥미로움','유쾌함','빵 터짐','몰입됨']},
   {id:'grateful',e:'🥹',n:'감사·뿌듯',c:'#C9903F',subs:['감사함','뿌듯함','고마움','벅참','보람참']},
   {id:'flutter',e:'🥰',n:'설렘',c:'#D18BAE',subs:['두근거림','기대됨','들뜸','반가움','희망참']},
   {id:'calm',e:'😌',n:'평온',c:'#6E9AAE',subs:['차분함','안정감','안도감','여유로움','평화로움']},
@@ -2412,7 +2413,7 @@ function openDiary(id,date){
       '<label class="field"><span class="fl">날짜</span>'+
         '<input type="date" name="d_date" value="'+esc(d)+'"></label>'+
       '<div class="field"><div class="sub-h"><span class="fl">오늘 마음은 어땠나요?</span>'+
-          '<span class="fl-tip">14가지</span></div>'+
+          '<span class="fl-tip">15가지</span></div>'+
         '<div class="pick moods" data-pick="mood" data-val="'+esc(mood)+'">'+
           EMOS.map(function(m){
             var on=m.id===mood?' on':'';
