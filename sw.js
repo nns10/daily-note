@@ -4,7 +4,7 @@
    · 그 밖의 같은 사이트 파일: 캐시 우선 → 없으면 네트워크(받은 것은 캐시에 저장)
    인터넷이 없어도 마지막으로 연 수첩이 열리고, 온라인일 때는 항상 최신 화면을 받습니다. */
 
-const VERSION = 'daily-note-v4';
+const VERSION = 'daily-note-v6';
 const CACHE = `${VERSION}-assets`;
 
 const PRECACHE = [
@@ -14,10 +14,16 @@ const PRECACHE = [
   './icon-192.png',
   './icon-512.png',
   './apple-touch-icon.png',
-  './zen-hands.jpg',
-  './zen-sky.jpg',
-  './zen-lotus.jpg',
-  './zen-buddha.jpg'
+  /* 그림책 스티커 (2026-12-13 개편) */
+  './stickers/hop-stand.png',
+  './stickers/hop-balloon.png',
+  './stickers/hop-stripes.png',
+  './stickers/hop-party.png',
+  './stickers/hop-heart.png',
+  './stickers/hop-bag.png',
+  './stickers/hop-sweater.png',
+  './stickers/hop-ears.png',
+  './stickers/hop-bear.png'
 ];
 
 self.addEventListener('install', (event) => {
