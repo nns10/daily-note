@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="color-scheme" content="light dark">
-<meta name="theme-color" content="#FBEDE2">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#120C17">
 <meta name="description" content="오늘의 마음, 감정일기, 가계부, 독서 기록, 먹는 약까지 한 곳에 담는 수첩">
 <!-- PWA(앱으로 설치) -->
 <link rel="manifest" href="manifest.webmanifest">
@@ -12,112 +12,111 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="기록 수첩">
 <meta name="application-name" content="기록 수첩">
 <title>기록 수첩 (공유용)</title>
 <style>
-/* ============ tokens ============ */
+/* ============ tokens — NIGHT FILM (2026-12-13 인디 필름 개편) ============ */
+/* 90년대 인디·네온 플래시 필름 사진에서 가져온 팔레트.
+   딥 나이트 퍼플 바탕 + 네온 레드 / 플래시 웜 앰버 / 데님 블루·바이올렛 포인트.
+   기본은 밤(어두운 종이)이고, ◐ 버튼을 누르면 크림색 낮 종이(zine 인쇄물)로 바뀝니다. */
 :root{
-  --paper:#FBEDE2;
-  --page:#FFFBF4;
-  --card:#FFFFFF;
-  --ink:#3E2027;
-  --ink-2:#6C4750;
-  --ink-3:#8D6771;
-  --rule:#F8E3DA;
-  --rule-2:#EFCEC5;
-  --margin-line:#E8A0A8;
-  --accent:#D2384E;
-  --accent-ink:#AE2038;
-  --accent-soft:#FFE7EB;
-  --btn:#F9C2D1;
-  --btn-line:#EEA0B4;
-  --on-accent:#7A1730;
-  --plus:#3F7757;
-  --minus:#C1433A;
-  --bar-fill:linear-gradient(90deg,#FFA9BC,#D2384E);
-  --am:#C27A45; --am-soft:#FFF1E4; --am-line:#F2D3B2; --am-ink:#8A4A18;
-  --pm:#8A83C6; --pm-soft:#F1EFFC; --pm-line:#D6CFEF; --pm-ink:#4E4785;
-  --grain:rgba(196,86,120,.075);
-  --shadow:0 1px 1px rgba(140,60,80,.05), 0 10px 22px -20px rgba(140,60,80,.55);
-  --vol-bg:linear-gradient(160deg,#FFEDF1,#FFD3DE);
-  --vol-ink:#9B2B45;
-  --vol-line:#F0B9C7;
+  color-scheme:dark;
+  --paper:#120C17;
+  --paper-2:#160F1D;
+  --page:#1B1224;
+  --card:#241830;
+  --card-2:#2C1E39;
+  --ink:#F7EEF2;
+  --ink-2:#D9C7DD;
+  --ink-3:#B4A1BE;
+  --rule:#372845;
+  --rule-2:#4A3559;
+  --margin-line:#8A5A96;
+  --accent:#FF3F5A;
+  --accent-ink:#FF95A2;
+  --accent-soft:#3A1C2A;
+  --accent-glow:rgba(255,63,90,.34);
+  --btn:#FFC78C;
+  --btn-line:#FFAB61;
+  --on-accent:#2A0F1D;
+  --plus:#7FE3B4;
+  --minus:#FF9E9E;
+  --bar-fill:linear-gradient(90deg,#FFC78C,#FF3F5A);
+  --am:#FFC78C; --am-soft:#33241A; --am-line:#6E4A2B; --am-ink:#FFD3A4;
+  --pm:#B49BF2; --pm-soft:#2A2242; --pm-line:#4C3C77; --pm-ink:#D6C6FF;
+  --grain:rgba(255,170,200,.055);
+  --grain-2:rgba(150,110,220,.06);
+  --shadow:0 1px 0 rgba(255,255,255,.035) inset, 0 16px 30px -26px #000;
+  --vol-bg:linear-gradient(160deg,#30243F,#3B2244);
+  --vol-ink:#E8D8FF;
+  --vol-line:#5C4483;
+  --cream:#F4E6D2;
+  --cream-ink:#2A1428;
+  --tape:linear-gradient(180deg,rgba(255,222,178,.68),rgba(255,187,120,.46));
+  --focus:0 0 0 3px rgba(255,63,90,.28);
   --r:12px;
   --sans:'Pretendard',system-ui,-apple-system,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;
   --hand:'Nanum Pen','Pretendard',sans-serif;
-  --gin:rgba(210,56,78,.18);
-  --gingham:repeating-linear-gradient(90deg,var(--gin) 0 7px,transparent 7px 14px),
-            repeating-linear-gradient(0deg,var(--gin) 0 7px,transparent 7px 14px);
-  --gingham-fine:repeating-linear-gradient(90deg,var(--gin) 0 5px,transparent 5px 10px),
-                 repeating-linear-gradient(0deg,var(--gin) 0 5px,transparent 5px 10px);
-  --gingham-wash:repeating-linear-gradient(90deg,rgba(210,56,78,.03) 0 13px,transparent 13px 26px),
-                 repeating-linear-gradient(0deg,rgba(210,56,78,.03) 0 13px,transparent 13px 26px);
-  --glow:rgba(255,203,214,.5);
-  --glow-0:rgba(255,203,214,0);
-  --body-bg:radial-gradient(120% 44% at 50% -6%,var(--glow),var(--glow-0) 68%),var(--gingham-wash),var(--paper);
-  --tape-shadow:0 2px 3px rgba(150,60,80,.28);
+  --glow:rgba(255,63,90,.20);
+  --glow-0:rgba(255,63,90,0);
+  --body-bg:
+    radial-gradient(88% 34% at 88% -6%,rgba(255,63,90,.20),transparent 68%),
+    radial-gradient(72% 30% at 4% -2%,rgba(126,72,190,.24),transparent 70%),
+    radial-gradient(120% 46% at 50% 104%,rgba(255,198,140,.06),transparent 70%),
+    var(--paper);
+  --tape-shadow:0 2px 4px rgba(0,0,0,.45);
+  --scan:repeating-linear-gradient(0deg,rgba(255,255,255,.030) 0 1px,transparent 1px 3px);
 }
-html[data-theme="dark"]{
-  --paper:#1F1519;
-  --page:#2A1B21;
-  --card:#35242B;
-  --ink:#FBEFEF;
-  --ink-2:#DCBFC5;
-  --ink-3:#B69AA1;
-  --rule:#432B33;
-  --rule-2:#5D3D46;
-  --margin-line:#8A5460;
-  --accent:#FF8CA2;
-  --accent-ink:#FFAABB;
-  --accent-soft:#3E2631;
-  --btn:#F6A8BC;
-  --btn-line:#E891A8;
-  --on-accent:#3A0F1D;
-  --plus:#9BD9B5;
-  --minus:#F7A8A1;
-  --bar-fill:linear-gradient(90deg,#FFB6C6,#FF7D96);
-  --am:#F0BC8B; --am-soft:#3B2A20; --am-line:#6A4A31; --am-ink:#F6C79A;
-  --pm:#B7AFEC; --pm-soft:#2B2740; --pm-line:#4B4467; --pm-ink:#CFC8F7;
-  --grain:rgba(255,200,215,.05);
-  --shadow:0 1px 1px rgba(0,0,0,.4), 0 14px 26px -22px #000;
-  --vol-bg:linear-gradient(160deg,#4E2E3A,#3D2430);
-  --vol-ink:#FFB6C5;
-  --vol-line:#6E4553;
-  --gin:rgba(255,150,170,.17);
-  --gingham-wash:repeating-linear-gradient(90deg,rgba(255,150,170,.028) 0 13px,transparent 13px 26px),
-                 repeating-linear-gradient(0deg,rgba(255,150,170,.028) 0 13px,transparent 13px 26px);
-  --glow:rgba(255,140,162,.12);
-  --glow-0:rgba(255,140,162,0);
-  --body-bg:radial-gradient(120% 44% at 50% -6%,var(--glow),var(--glow-0) 68%),var(--gingham-wash),var(--paper);
-  --tape-shadow:0 2px 4px rgba(0,0,0,.5);
+html[data-theme="dark"]{color-scheme:dark}
+/* ◐ 낮 모드: 크림 종이에 인쇄한 zine */
+html[data-theme="light"]{
+  color-scheme:light;
+  --paper:#F0E3D1;
+  --paper-2:#F6ECDD;
+  --page:#FCF5E9;
+  --card:#FFFAF1;
+  --card-2:#F8EDDC;
+  --ink:#241428;
+  --ink-2:#4E3553;
+  --ink-3:#6B4E70;
+  --rule:#E6D5BF;
+  --rule-2:#D6BE9F;
+  --margin-line:#C993A4;
+  --accent:#D81C3E;
+  --accent-ink:#AD0F2E;
+  --accent-soft:#FBE2E4;
+  --accent-glow:rgba(216,28,62,.22);
+  --btn:#FFC78C;
+  --btn-line:#EBA455;
+  --on-accent:#2A1020;
+  --plus:#1D7A55;
+  --minus:#B2222E;
+  --bar-fill:linear-gradient(90deg,#EBA455,#D81C3E);
+  --am:#B0731F; --am-soft:#FCEEDA; --am-line:#E3C69C; --am-ink:#7A4A12;
+  --pm:#6D4FBB; --pm-soft:#F1EAFB; --pm-line:#D0C2EC; --pm-ink:#452F7C;
+  --grain:rgba(120,50,40,.055);
+  --grain-2:rgba(90,50,120,.05);
+  --shadow:0 1px 1px rgba(110,60,45,.06), 0 10px 22px -20px rgba(110,60,45,.55);
+  --vol-bg:linear-gradient(160deg,#F7E7F1,#EDE2FF);
+  --vol-ink:#5C2E72;
+  --vol-line:#DCC5E6;
+  --cream:#FBF1DE;
+  --cream-ink:#2A1428;
+  --tape:linear-gradient(180deg,rgba(255,214,166,.86),rgba(240,176,104,.62));
+  --focus:0 0 0 3px rgba(216,28,62,.20);
+  --glow:rgba(216,28,62,.14);
+  --glow-0:rgba(216,28,62,0);
+  --body-bg:
+    radial-gradient(86% 30% at 92% -8%,rgba(216,28,62,.14),transparent 66%),
+    radial-gradient(70% 26% at 2% 0%,rgba(120,80,190,.13),transparent 70%),
+    radial-gradient(120% 40% at 50% 106%,rgba(255,190,120,.20),transparent 72%),
+    var(--paper);
+  --tape-shadow:0 2px 3px rgba(140,80,40,.28);
+  --scan:repeating-linear-gradient(0deg,rgba(60,20,40,.020) 0 1px,transparent 1px 3px);
 }
-@media (prefers-color-scheme: dark){
-  html:not([data-theme="light"]){
-    --paper:#1F1519; --page:#2A1B21; --card:#35242B;
-    --ink:#FBEFEF; --ink-2:#DCBFC5; --ink-3:#B69AA1;
-    --rule:#432B33; --rule-2:#5D3D46; --margin-line:#8A5460;
-    --accent:#FF8CA2; --accent-ink:#FFAABB; --accent-soft:#3E2631;
-    --btn:#F6A8BC; --btn-line:#E891A8; --on-accent:#3A0F1D;
-    --plus:#9BD9B5; --minus:#F7A8A1;
-    --am:#F0BC8B; --am-soft:#3B2A20; --am-line:#6A4A31; --am-ink:#F6C79A;
-    --pm:#B7AFEC; --pm-soft:#2B2740; --pm-line:#4B4467; --pm-ink:#CFC8F7;
-    --bar-fill:linear-gradient(90deg,#FFB6C6,#FF7D96);
-    --grain:rgba(255,200,215,.05);
-    --shadow:0 1px 1px rgba(0,0,0,.4), 0 14px 26px -22px #000;
-    --vol-bg:linear-gradient(160deg,#4E2E3A,#3D2430);
-    --vol-ink:#FFB6C5;
-    --vol-line:#6E4553;
-    --gin:rgba(255,150,170,.17);
-    --gingham-wash:repeating-linear-gradient(90deg,rgba(255,150,170,.028) 0 13px,transparent 13px 26px),
-                   repeating-linear-gradient(0deg,rgba(255,150,170,.028) 0 13px,transparent 13px 26px);
-    --glow:rgba(255,140,162,.12);
-    --glow-0:rgba(255,140,162,0);
-    --body-bg:radial-gradient(120% 44% at 50% -6%,var(--glow),var(--glow-0) 68%),var(--gingham-wash),var(--paper);
-    --tape-shadow:0 2px 4px rgba(0,0,0,.5);
-  }
-}
+
 /* ============ base ============ */
 *,*::before,*::after{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%;background:var(--paper);scroll-behavior:smooth}
@@ -187,12 +186,12 @@ svg{display:block}
   border-radius:0 0 20px 20px;padding:18px 13px calc(22px + env(safe-area-inset-bottom));
   box-shadow:0 16px 26px -26px rgba(150,60,80,.6);min-height:52vh}
 .panel::before{content:'';position:absolute;left:0;right:0;top:0;height:8px;pointer-events:none;
-  background:var(--gingham-fine);opacity:.4}
+  background:var(--tape);opacity:.5}
 @media (min-width:720px){.panel{padding:26px 26px 30px;border-radius:0 0 22px 22px}}
 
 /* ---- 탭별 한 줄 다꾸 (깅엄 테이프 + 스티커) ---- */
 .tabnote{display:flex;align-items:center;gap:7px;margin:0 0 12px;padding:0 1px;min-width:0}
-.tn-tape{flex:none;width:44px;height:19px;background:url(stickers/gingham-tape.png) center/contain no-repeat;
+.tn-tape{flex:none;width:44px;height:19px;
   transform:rotate(-6deg);opacity:.95}
 .tn-t{flex:1 1 auto;min-width:0;font-family:var(--hand);font-size:15px;line-height:1.25;
   color:var(--accent-ink);letter-spacing:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -315,14 +314,8 @@ svg{display:block}
 .book{display:flex;gap:9px;align-items:flex-start;width:100%;text-align:left;background:var(--card);
   border:1px solid var(--rule);border-radius:12px;padding:10px;box-shadow:var(--shadow);min-width:0}
 .book:active{background:var(--accent-soft)}
-.vol-dot{flex:none;width:9px;height:9px;margin-top:5px;border-radius:50%;background:#F2A7BE;
-  box-shadow:0 0 0 2px var(--accent-soft),inset 0 1px 0 rgba(255,255,255,.6)}
-html[data-theme="dark"] .vol-dot{background:#E58BA6;
-  box-shadow:0 0 0 2px var(--accent-soft),inset 0 1px 0 rgba(255,255,255,.25)}
-@media (prefers-color-scheme: dark){
-  html:not([data-theme="light"]) .vol-dot{background:#E58BA6;
-    box-shadow:0 0 0 2px var(--accent-soft),inset 0 1px 0 rgba(255,255,255,.25)}
-}
+.vol-dot{flex:none;width:9px;height:9px;margin-top:5px;border-radius:50%;background:var(--accent);
+  box-shadow:0 0 0 2px rgba(255,63,90,.16),0 0 9px rgba(255,63,90,.55)}
 .vol{flex:none;display:inline-flex;align-items:baseline;gap:1px;padding:1.5px 6px 2px;border-radius:999px;
   background:var(--vol-bg);color:var(--vol-ink);border:1px solid var(--vol-line);
   font-family:'Pretendard',system-ui,sans-serif;font-size:10px;font-weight:800;line-height:1.2;
@@ -810,49 +803,295 @@ textarea.ruled:focus{background-color:var(--card)}
   box-shadow:0 10px 26px -12px rgba(0,0,0,.55)}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 
-/* ============ 다꾸 디자인 레이어: 딸기우유 노트 (2026-12-11 개편) ============ */
-/* 카드 표면 통일 */
+/* ============ NIGHT FILM 레이어 (2026-12-13 인디 필름 개편) ============ */
+/* 밤 + 네온 + 필름 그레인. 딥퍼플 바탕 위에 네온 레드, 플래시 앰버, 데님·바이올렛. */
+
+/* ---- 바탕: 밤 공기, 필름 그레인, 스캔라인 ---- */
+body::before{
+  background-image:
+    radial-gradient(circle at 1px 1px,var(--grain) 1px,transparent 0),
+    radial-gradient(circle at 1px 1px,var(--grain-2) 1px,transparent 0);
+  background-size:4px 4px,7px 7px;
+  background-position:0 0,3px 3px;
+  opacity:.95;mix-blend-mode:screen}
+body::after{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:var(--scan);opacity:.55}
+
+/* ---- 마스트헤드 ---- */
+.mast{padding:calc(14px + env(safe-area-inset-top)) 2px 8px}
+.brand-mark{color:var(--accent);filter:drop-shadow(0 0 7px var(--accent-glow))}
+.brand h1{font-size:21.5px;font-weight:800;letter-spacing:-.045em;
+  text-shadow:0 0 22px rgba(255,63,90,.22)}
+.brand .sub{color:var(--accent-ink);opacity:.92}
+.mast-deco svg{width:27px;height:27px;fill:var(--cream);transform:rotate(9deg);
+  filter:drop-shadow(0 0 9px rgba(255,201,138,.45))}
+.round{background:var(--card);border-color:var(--rule-2);color:var(--accent-ink);
+  box-shadow:0 0 0 1px rgba(255,63,90,.13),inset 0 1px 0 rgba(255,255,255,.05)}
+.round:active{background:var(--accent-soft);transform:translateY(1px)}
+
+/* ---- 커버: 테이프로 붙인 밤 필름 한 장 ---- */
+.cover{position:relative;margin:6px 0 15px;border-radius:16px;overflow:hidden;
+  background:#0A060E;border:1px solid rgba(255,201,138,.20);
+  box-shadow:0 26px 42px -32px #000, inset 0 0 0 1px rgba(255,255,255,.04)}
+.cover-frame{position:relative;margin:0;overflow:hidden;height:clamp(140px,40vw,236px)}
+.cover-img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 30%;
+  filter:saturate(1.08) contrast(1.06) brightness(.92)}
+.cover-veil{position:absolute;inset:0;pointer-events:none;
+  background:
+    linear-gradient(180deg,rgba(10,6,14,.52) 0%,rgba(10,6,14,.10) 28%,rgba(10,6,14,.04) 50%,rgba(10,6,14,.78) 100%),
+    radial-gradient(58% 46% at 76% 16%,rgba(255,63,90,.30),transparent 72%),
+    radial-gradient(52% 44% at 6% 92%,rgba(126,72,190,.28),transparent 70%)}
+.cover-frame::after{content:'';position:absolute;inset:0;pointer-events:none;
+  background-image:radial-gradient(circle at 1px 1px,rgba(255,255,255,.085) 1px,transparent 0);
+  background-size:3px 3px;opacity:.55}
+.cover-tape{position:absolute;left:9px;top:7px;width:84px;height:21px;transform:rotate(-6.5deg);
+  background:var(--tape);opacity:.9;border-radius:1px;box-shadow:var(--tape-shadow);
+  -webkit-mask-image:repeating-linear-gradient(90deg,#000 0 3px,rgba(0,0,0,.7) 3px 5px);
+  mask-image:repeating-linear-gradient(90deg,#000 0 3px,rgba(0,0,0,.7) 3px 5px)}
+.cover-star{position:absolute;right:11px;top:9px;width:21px;height:21px;fill:#F8E9CC;
+  transform:rotate(13deg);opacity:.92;filter:drop-shadow(0 2px 7px rgba(0,0,0,.75))}
+.cover-perf{position:absolute;left:0;right:0;bottom:0;height:8px;pointer-events:none;
+  background:repeating-linear-gradient(90deg,rgba(244,230,210,.42) 0 7px,transparent 7px 17px);
+  -webkit-mask-image:linear-gradient(180deg,transparent,#000 60%);
+  mask-image:linear-gradient(180deg,transparent,#000 60%)}
+.cover-cap{position:absolute;left:11px;bottom:11px;max-width:78%;transform:rotate(-1.4deg);
+  display:flex;flex-direction:column;gap:1px;
+  background:var(--cream);color:var(--cream-ink);border-radius:2px;padding:5px 11px 7px;
+  box-shadow:0 10px 20px -14px rgba(0,0,0,.95)}
+.cc-k{font-family:'Barlow Condensed','Pretendard',sans-serif;font-size:9px;font-weight:700;
+  letter-spacing:.22em;opacity:.62}
+.cc-t{font-family:var(--hand);font-size:18px;line-height:1.14;letter-spacing:0}
+.cover-date{position:absolute;right:11px;bottom:14px;font-family:'Barlow Condensed','Pretendard',sans-serif;
+  font-size:10px;font-weight:700;letter-spacing:.2em;color:#F4E6D2;opacity:.88;
+  text-shadow:0 1px 8px rgba(0,0,0,.9)}
+@media (max-width:359px){
+  .cover-frame{height:148px}
+  .cc-t{font-size:16.5px}
+}
+
+/* ---- 탭: 네온 언더라인 ---- */
+.tabbar{background:var(--paper);border-bottom:1px solid var(--rule);
+  box-shadow:0 10px 18px -16px #000}
+.tab{color:var(--ink-2);border-radius:12px 12px 0 0}
+.tab .ti{stroke:currentColor;stroke-width:1.6;fill:none;color:var(--ink-3)}
+.tab .k{color:var(--ink-3)}
+.tab.on{background:linear-gradient(180deg,var(--accent-soft),var(--page) 96%);
+  border-color:var(--rule-2);color:var(--accent-ink);
+  box-shadow:inset 0 2px 0 var(--accent),0 0 18px -4px rgba(255,63,90,.42)}
+.tab.on .k{color:var(--accent)}
+.tab.on .ti{color:var(--accent)}
+
+/* ---- 패널: 테이프로 붙인 페이지 ---- */
+.panel{background:var(--page);border-color:var(--rule-2);
+  box-shadow:0 24px 44px -36px #000, inset 0 1px 0 rgba(255,255,255,.03)}
+.panel::before{background:var(--tape);opacity:.55;height:7px}
+
+/* ---- 탭 한 줄 스크랩 ---- */
+.tn-tape{background:var(--tape);border-radius:1px;box-shadow:var(--tape-shadow);opacity:.9;
+  -webkit-mask-image:repeating-linear-gradient(90deg,#000 0 3px,rgba(0,0,0,.62) 3px 5px);
+  mask-image:repeating-linear-gradient(90deg,#000 0 3px,rgba(0,0,0,.62) 3px 5px)}
+.tn-t{font-size:15.5px;color:var(--accent-ink)}
+.tn-s{color:var(--accent);opacity:.9}
+.tn-s svg{width:18px;height:18px;display:block}
+
+/* ---- 카드 표면 ---- */
 .dcard,.moodcard,.medbox,.msearch,.chart,.book,.bg-t,.search,.bg-prev,.sum,.seg{border-color:var(--rule)}
 .dcard,.moodcard,.medbox,.msearch,.chart,.book,.bg-t,.bg-prev{border-radius:14px}
-.dcard{border-radius:13px}
-.dcard::before{left:22px;width:1.5px;background:var(--margin-line);opacity:.42}
-.book{border-radius:13px}
-.empty{border-width:1.5px;border-radius:14px}
-.empty .ic{border-radius:12px}
-/* 예산 카드 윗면은 깅엄 테이프로 */
-.bg-t{padding-top:15px;border-radius:15px}
-.bg-t::before{top:0;height:9px;background:var(--gingham-fine);opacity:.42;border-radius:14px 14px 0 0}
-.bg-amt b{color:var(--accent-ink);font-weight:700}
-/* 제목 */
-.sec-head h2{font-weight:800}
-.subbar .title{font-weight:800;letter-spacing:-.03em}
-.subbar .title::after{content:'';display:block;width:56px;height:6px;margin:2px auto 0;opacity:.55;
-  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 62 6' fill='none' stroke='%23D2384E' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M2 4c5-2.5 10-2.5 15 0s10 2.5 15 0 10-2.5 15 0 8 2 13-.5'/%3E%3C/svg%3E") center/contain no-repeat}
-/* 날짜 숫자는 손글씨 */
-.dday b{font-family:'Gaegu','Pretendard',sans-serif;font-size:24px;font-weight:700;line-height:1.02;margin-top:2px}
-/* 버튼·입력 */
-.btn{border-radius:11px;border-color:var(--rule-2);background:var(--card)}
-.btn.primary{background:linear-gradient(180deg,#FFD8E1,var(--btn));border-color:var(--btn-line);color:var(--on-accent);
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.8),0 3px 8px -6px rgba(170,60,90,.6)}
-.btn.primary:active{background:var(--btn-line)}
-.amt-row,.search,.seg{border-radius:11px}
-/* 입력 시트(모달): 손잡이를 깅엄 테이프로 */
-.sheet{border-color:var(--rule-2);border-radius:22px 22px 0 0;
-  box-shadow:0 -20px 46px -28px rgba(90,30,45,.6)}
-.sh-bar{width:58px;height:8px;border-radius:3px;background:var(--gingham-fine);opacity:.8;margin:4px auto 11px}
-.sh-head .kicker{color:var(--accent);letter-spacing:.15em}
-.sh-head h2{font-weight:800}
-/* 발끝 스티커 줄 */
-.foot{padding-top:14px}
-.foot::before{content:'';flex-basis:100%;height:27px;margin-bottom:4px;background-repeat:no-repeat;
-  background-image:url(stickers/gingham-bow.png),url(stickers/strawberry.png),url(stickers/strawberry-macaron.png);
-  background-position:calc(50% - 38px) 50%,50% 50%,calc(50% + 38px) 50%;
-  background-size:25px 25px,29px 29px,22px 22px;
-  transform:rotate(-1.5deg);opacity:.95}
-.foot .link{border-bottom-color:var(--rule-2)}
-/* 배지 */
+.dcard{background:var(--card);border-radius:13px}
+.dcard::before{left:22px;width:1.5px;
+  background:linear-gradient(180deg,transparent,var(--margin-line),transparent);opacity:.55}
+.book{border-radius:13px;background:var(--card)}
+.moodcard{background:var(--card)}
+.mood{background:var(--accent-soft);box-shadow:inset 0 0 0 1px rgba(255,63,90,.18)}
+.dcard h3{color:var(--ink)}
+.dc-body{color:var(--ink-2)}
+.dc-meta .emo{color:var(--ink-2)}
+.empty{border-width:1.5px;border-radius:14px;border-color:var(--rule-2)}
+.empty b{color:var(--ink)}
+.empty .ic{background:var(--accent-soft);border-radius:12px}
+.mc-face{box-shadow:inset 0 0 0 1px rgba(255,255,255,.10)}
+.mc-bar{background:var(--rule)}
+.mc-item{color:var(--ink-2)}
+.mc-item b{color:var(--ink)}
+.mc-sub-p{background:var(--card-2);color:var(--ink-2)}
+.mc-sub-p b{color:var(--ink)}
+.num,.amt{letter-spacing:-.02em}
+
+/* ---- 버튼·입력 ---- */
+.btn{background:var(--card);border-color:var(--rule-2);border-radius:10px}
+.btn.primary{background:linear-gradient(180deg,#FFD9A9,var(--btn));border-color:var(--btn-line);
+  color:var(--on-accent);font-weight:800;
+  box-shadow:0 6px 16px -12px rgba(255,140,60,.95),inset 0 1px 0 rgba(255,255,255,.6)}
+.btn.primary:active{background:linear-gradient(180deg,var(--btn),var(--btn-line))}
+.btn.danger{border-color:var(--minus);color:var(--minus)}
+input[type=text],input[type=date],input[type=number],input[type=time],textarea,select{
+  background-color:var(--card);border-color:var(--rule-2);color:var(--ink)}
+input::placeholder,textarea::placeholder{color:var(--ink-3);opacity:.85}
+input:focus,textarea:focus,select:focus{outline:none;border-color:var(--accent);box-shadow:var(--focus)}
+input[type=date]::-webkit-calendar-picker-indicator{opacity:.7;filter:invert(.85)}
+html[data-theme="light"] input[type=date]::-webkit-calendar-picker-indicator{filter:none}
+.search{background:var(--card)}
+.search input[type="text"]{background:transparent}
+.amt-row{background:var(--card)}
+.amt-row:focus-within{border-color:var(--accent);box-shadow:var(--focus)}
+.seg{background:var(--rule)}
+.seg button{color:var(--ink-2)}
+.seg button.on{background:var(--card-2);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.35)}
+.cat{background:var(--card);border-color:var(--rule-2);color:var(--ink-2)}
+.cat.on{color:var(--ink);box-shadow:inset 0 0 0 1px var(--c),0 0 14px -8px var(--c)}
+.pick-b{background:var(--card);border-color:var(--rule-2);color:var(--ink-2)}
+.pick-b.on{background:var(--accent-soft);border-color:var(--accent);color:var(--accent-ink);
+  box-shadow:inset 0 0 0 1px var(--accent)}
+.pick.moods .pick-b.on{background:var(--c);border-color:var(--c);color:#180E1C;
+  box-shadow:0 0 18px -6px var(--c)}
+.pick.moods .pick-b.on em{color:#180E1C;opacity:.85}
+.theme-sub{background:var(--card);border-color:var(--rule-2);color:var(--ink-2)}
+.theme-sub.on{background:var(--c,var(--accent));border-color:var(--c,var(--accent));color:#180E1C}
+.theme-sub.on i{color:rgba(24,14,28,.62)}
+.sub-sel{background:var(--accent-soft);border-color:var(--rule-2)}
+.sub-sel .theme-sub.on{background:var(--c,var(--accent))}
+.rng{background:var(--card);border-color:var(--rule-2);color:var(--ink-2)}
+.rng.on{border-color:var(--accent);color:var(--accent-ink);background:var(--accent-soft);
+  box-shadow:inset 0 0 0 1px var(--accent)}
+
+/* ---- 달력 머리·쪽 넘김 ---- */
+.subbar .title{font-size:17px;font-weight:800;letter-spacing:-.03em;
+  font-variant-numeric:tabular-nums}
+.subbar .title::after{content:'';display:block;width:48px;height:2px;margin:5px auto 0;border-radius:2px;
+  background:linear-gradient(90deg,transparent,var(--accent),transparent);
+  box-shadow:0 0 10px var(--accent-glow);opacity:.9}
+.nav-b{background:var(--card);border-color:var(--rule-2);color:var(--ink-2)}
+.nav-b:active{background:var(--accent-soft);color:var(--accent-ink)}
+.dday b{font-family:var(--sans);font-size:19px;font-weight:800;line-height:1.15;margin-top:3px;
+  font-variant-numeric:tabular-nums;letter-spacing:-.03em}
+.dday em{color:var(--accent)}
+.pager button{color:var(--ink-2)}
+.pager button.on{color:var(--accent-ink)}
+.pager button[disabled]{color:var(--rule-2)}
+
+/* ---- 독서 ---- */
+.vol-dot{background:var(--accent);box-shadow:0 0 0 2px rgba(255,63,90,.16),0 0 9px rgba(255,63,90,.55)}
+.vol{background:var(--vol-bg);color:var(--vol-ink);border-color:var(--vol-line)}
+.badge{color:var(--ink-2);border-color:var(--rule-2)}
 .badge.reading{background:var(--accent-soft);color:var(--accent-ink);border-color:var(--accent)}
-.sum .bal{background:var(--accent-soft)}
+.badge.done{color:var(--plus);border-color:var(--plus)}
+.bm-n{border-left-color:var(--btn-line);color:var(--ink-2)}
+.bar{background:var(--rule)}
+.bar i{background:var(--accent);box-shadow:0 0 10px rgba(255,63,90,.5)}
+.dc-book{color:var(--accent-ink);background:var(--accent-soft)}
+
+/* ---- 가계부: 영수증 + 네온 차트 ---- */
+.sum{background:var(--rule);border-color:var(--rule)}
+.sum>div{background:var(--card)}
+.sum .bal{background:linear-gradient(180deg,var(--accent-soft),#33161F)}
+.sum .bal em,.sum .bal b{color:var(--accent-ink)}
+.bg-t{background:linear-gradient(180deg,var(--card-2),var(--card))}
+.bg-per{color:var(--ink-2)}
+.bg-amt b{color:var(--am-ink);font-weight:800;
+  text-shadow:0 0 26px rgba(255,201,138,.26)}
+.bg-amt .u{color:var(--am-ink);opacity:.8}
+.bg-amt.over b,.bg-amt.over .u{color:var(--minus);text-shadow:none}
+.bg-st{border-color:var(--rule-2);color:var(--ink-2);background:var(--card-2)}
+.bg-st.on{color:var(--accent-ink);border-color:var(--accent);background:var(--accent-soft)}
+.bg-bar{background:var(--rule)}
+.bg-bar b{background:var(--ink-3);opacity:.65}
+.bg-split{border-top-color:var(--rule-2)}
+.bg-split>div{background:var(--card)}
+.bg-split .hl{background:var(--accent-soft)}
+.bg-split .hl em,.bg-split .hl b{color:var(--accent-ink)}
+.bg-prev{background:var(--card)}
+.chart{background:var(--card)}
+.donut-c b{color:var(--ink)}
+.legend .lg-b{background:var(--rule)}
+.legend .lg-l{color:var(--ink-2)}
+.legend .lg-v{color:var(--ink)}
+.dgrp-h b{color:var(--ink-2)}
+.row-main b{color:var(--ink)}
+.confirm{background:var(--accent-soft);color:var(--ink-2)}
+
+/* ---- 약 관리 ---- */
+.medbox{background:var(--card)}
+.med-item .tm{color:var(--am-ink)}
+.med-item .tm.pm{color:var(--pm-ink)}
+.slot-tag{background:var(--am-soft);color:var(--am-ink);border-color:var(--am-line)}
+.slot-tag.pm{background:var(--pm-soft);color:var(--pm-ink);border-color:var(--pm-line)}
+.slot-tog{background:var(--card);border-color:var(--rule-2);color:var(--ink-2)}
+.med-new{background:var(--accent-soft);border-color:var(--accent)}
+.med-new .mn-t{color:var(--accent-ink)}
+.med-new .mn-s{color:var(--ink-2)}
+.past-item{background:var(--page);border-color:var(--rule)}
+.ptag{background:var(--card);border-color:var(--rule-2);color:var(--ink-3)}
+.ptag.exp{background:var(--accent-soft);border-color:var(--accent);color:var(--accent-ink)}
+.msearch{background:var(--card)}
+.msearch.flat{background:transparent}
+.ms-row input[type="text"]{background:var(--page)}
+.mres{border-top-color:var(--rule-2)}
+.mres-cls{background:var(--accent-soft);color:var(--accent-ink);border-color:var(--rule-2)}
+.st-tog{background:var(--card);border-color:var(--rule-2);color:var(--ink-2)}
+.st-tog.on{background:var(--accent-soft);border-color:var(--accent);color:var(--accent-ink)}
+.st-tog.on[data-status="stop"]{background:var(--page);border-color:var(--ink-3);color:var(--ink)}
+.st-tog.on[data-status="change"]{background:var(--pm-soft);border-color:var(--pm);color:var(--pm-ink)}
+
+/* ---- 리디 서재에서 찾기 ---- */
+.rfind{background:var(--accent-soft);border-color:var(--rule-2)}
+.rfind::before{background:linear-gradient(180deg,var(--btn-line),var(--accent))}
+.rfind.plain{background:transparent}
+.rf-row input[type="text"]{background:var(--card)}
+.rf-item:active{background:var(--card)}
+.rf-chosen{background:var(--card);border-color:var(--rule-2)}
+.orline{color:var(--ink-3)}
+
+/* ---- 입력 시트 ---- */
+.back{background:rgba(7,3,11,.66);-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px)}
+.sheet{background:var(--page);border-color:var(--rule-2);border-radius:22px 22px 0 0;
+  box-shadow:0 -30px 60px -30px #000}
+.sh-bar{width:52px;height:6px;border-radius:2px;background:var(--tape);opacity:.85;
+  margin:4px auto 12px;box-shadow:var(--tape-shadow)}
+.sh-head .kicker{color:var(--accent)}
+.sh-head h2{font-weight:800}
+.x{background:var(--card);border-color:var(--rule-2);color:var(--ink-2)}
+.x:active{background:var(--accent-soft)}
+.hint{color:var(--ink-3)}
+.sh-actions{border-top-color:var(--rule)}
+
+/* ---- 발끝 ---- */
+.foot{padding-top:14px;color:var(--ink-3)}
+.foot .link{color:var(--ink-2);border-bottom-color:var(--rule-2)}
+.foot::before{content:'';flex-basis:100%;height:9px;margin:4px 0 7px;opacity:.5;border-radius:2px;
+  background-image:repeating-linear-gradient(90deg,rgba(255,201,138,.6) 0 7px,transparent 7px 16px);
+  -webkit-mask-image:linear-gradient(90deg,transparent,#000 16%,#000 84%,transparent);
+  mask-image:linear-gradient(90deg,transparent,#000 16%,#000 84%,transparent)}
+.toast{box-shadow:0 16px 34px -16px rgba(0,0,0,.85)}
+
+/* 약 검색 결과의 반복 버튼은 조용한 앰버 테두리로 */
+.mres .btn.sm.primary{background:transparent;border-color:var(--btn-line);color:var(--am-ink);
+  box-shadow:none;font-weight:800}
+.mres .btn.sm.primary:active{background:var(--am-soft)}
+html[data-theme="light"] .mres .btn.sm.primary{color:var(--am-ink)}
+
+/* 페이지 위에도 얇은 필름 그레인 */
+.panel::after{content:'';position:absolute;inset:0;pointer-events:none;border-radius:inherit;
+  background-image:radial-gradient(circle at 1px 1px,var(--grain) 1px,transparent 0);
+  background-size:5px 5px;opacity:.6}
+.sheet{background-image:radial-gradient(circle at 1px 1px,var(--grain) 1px,transparent 0);
+  background-size:5px 5px}
+
+/* ---- 대비 보정 ---- */
+.tab.on .k{color:var(--accent-ink)}
+.pager button[disabled]{color:var(--ink-3);opacity:.6}
+.bg-amt .u{opacity:1}
+.bg-split .hl i{opacity:.95}
+html[data-theme="light"] .mc-bar{background:var(--rule-2)}
+html[data-theme="light"] .dc-meta .emo{font-weight:800}
+
+/* ---- 낮 모드(zine 인쇄물) 보정 ---- */
+html[data-theme="light"] .mast-deco svg{fill:var(--accent);
+  filter:drop-shadow(0 0 7px rgba(216,28,62,.25))}
+html[data-theme="light"] .cover{border-color:rgba(216,28,62,.22);
+  box-shadow:0 22px 34px -26px rgba(80,40,30,.75), inset 0 0 0 1px rgba(255,255,255,.06)}
+html[data-theme="light"] .sum .bal{background:linear-gradient(180deg,var(--accent-soft),#F6D3D6)}
+html[data-theme="light"] .tab.on{box-shadow:inset 0 2px 0 var(--accent),0 0 16px -6px rgba(216,28,62,.4)}
+html[data-theme="light"] .brand h1{text-shadow:0 0 18px rgba(216,28,62,.18)}
 
 @media (prefers-reduced-motion:reduce){
   *{transition:none!important;animation:none!important}
@@ -878,22 +1117,39 @@ textarea.ruled:focus{background-color:var(--card)}
         <span class="hand sub">마음 · 책 · 돈 · 약을 한 권에</span>
       </span>
     </div>
-    <span class="mast-deco" aria-hidden="true"><img src="stickers/gingham-bow.png" alt=""></span>
+    <span class="mast-deco" aria-hidden="true">
+      <svg viewBox="0 0 24 24"><path d="M12 1.9l2.94 6.36 6.96.83-5.15 4.7 1.41 6.85L12 17.3l-6.16 3.34 1.41-6.85-5.15-4.7 6.96-.83z"/></svg>
+    </span>
     <button class="round" id="themeBtn" data-act="theme" aria-label="밝기 바꾸기">◐</button>
   </header>
 
+  <section class="cover" aria-label="밤 필름 커버 사진">
+    <figure class="cover-frame">
+      <img class="cover-img" src="cover-night.jpg" alt="네온 조명 아래, 밤에 필름으로 찍은 사진" width="735" height="904">
+      <span class="cover-veil" aria-hidden="true"></span>
+      <span class="cover-tape" aria-hidden="true"></span>
+      <svg class="cover-star" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.9l2.94 6.36 6.96.83-5.15 4.7 1.41 6.85L12 17.3l-6.16 3.34 1.41-6.85-5.15-4.7 6.96-.83z"/></svg>
+      <span class="cover-date" aria-hidden="true">2026 · 12</span>
+      <figcaption class="cover-cap">
+        <span class="cc-k">NIGHT FILM · VOL.1</span>
+        <span class="cc-t">밤에 쓰는 기록</span>
+      </figcaption>
+      <span class="cover-perf" aria-hidden="true"></span>
+    </figure>
+  </section>
+
   <nav class="tabbar" id="tabbar">
     <button class="tab on" data-act="tab" data-tab="diary">
-      <span class="tl"><img class="ti" src="stickers/strawberry.png" alt=""><em>감정일기</em></span>
+      <span class="tl"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8.4 14.2c.9 1.3 2.2 2 3.6 2s2.7-.7 3.6-2"/><circle cx="9.3" cy="9.8" r="1" fill="currentColor" stroke="none"/><circle cx="14.7" cy="9.8" r="1" fill="currentColor" stroke="none"/></svg><em>감정일기</em></span>
       <span class="k">MOOD</span></button>
     <button class="tab" data-act="tab" data-tab="books">
-      <span class="tl"><img class="ti" src="stickers/jam-toast.png" alt=""><em>독서</em></span>
+      <span class="tl"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.4c2.2-1 5-1 7.2.5v13c-2.2-1.5-5-1.5-7.2-.5z"/><path d="M20 5.4c-2.2-1-5-1-7.2.5v13c2.2-1.5 5-1.5 7.2-.5z"/></svg><em>독서</em></span>
       <span class="k">BOOKS</span></button>
     <button class="tab" data-act="tab" data-tab="ledger">
-      <span class="tl"><img class="ti" src="stickers/strawberry-basket.png" alt=""><em>가계부</em></span>
+      <span class="tl"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.8" y="6" width="18.4" height="12" rx="2.4"/><circle cx="12" cy="12" r="2.7"/><path d="M6.1 9.3v5.4M17.9 9.3v5.4" opacity=".6"/></svg><em>가계부</em></span>
       <span class="k">LEDGER</span></button>
     <button class="tab" data-act="tab" data-tab="meds">
-      <span class="tl"><img class="ti" src="stickers/apple-mascot.png" alt=""><em>약 관리</em></span>
+      <span class="tl"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><g transform="rotate(-38 12 12)"><rect x="3.6" y="9.2" width="16.8" height="5.6" rx="2.8"/><path d="M12 9.2v5.6"/></g></svg><em>약 관리</em></span>
       <span class="k">MEDS</span></button>
   </nav>
 
@@ -927,23 +1183,23 @@ var WEEK=['일','월','화','수','목','금','토'];
    일기에는 subMoods:['서운함','지침'] 처럼 낱말로 저장합니다. */
 var EMOS=[
   /* 기분 좋을 때 */
-  {id:'joy',e:'😊',n:'기쁨',c:'#E2628B',subs:['즐거움','후련함','상쾌함','신남','만족감']},
-  {id:'grateful',e:'🥹',n:'감사·뿌듯',c:'#D2914F',subs:['감사함','뿌듯함','고마움','벅참','보람참']},
-  {id:'flutter',e:'🥰',n:'설렘',c:'#C1639C',subs:['두근거림','기대됨','들뜸','반가움','희망참']},
-  {id:'calm',e:'😌',n:'평온',c:'#5F94A6',subs:['차분함','안정감','안도감','여유로움','평화로움']},
+  {id:'joy',e:'😊',n:'기쁨',c:'#FF8FA3',subs:['즐거움','후련함','상쾌함','신남','만족감']},
+  {id:'grateful',e:'🥹',n:'감사·뿌듯',c:'#FFC07A',subs:['감사함','뿌듯함','고마움','벅참','보람참']},
+  {id:'flutter',e:'🥰',n:'설렘',c:'#F49BD0',subs:['두근거림','기대됨','들뜸','반가움','희망참']},
+  {id:'calm',e:'😌',n:'평온',c:'#86D6DE',subs:['차분함','안정감','안도감','여유로움','평화로움']},
   /* 담담하거나 지칠 때 */
-  {id:'blank',e:'😐',n:'무덤덤',c:'#9A8E94',subs:['멍함','그저그럼','심심함','어색함','무표정']},
-  {id:'empty',e:'🫥',n:'공허·무감동',c:'#828A98',subs:['공허함','무감동','허무함','텅빔','회의감']},
-  {id:'tired',e:'😪',n:'피곤',c:'#A98A63',subs:['지침','나른함','졸림','기운없음','무기력','버거움']},
-  {id:'burnout',e:'🫠',n:'번아웃·탈진',c:'#8C9483',subs:['번아웃','탈진','방전됨','의욕 저하','무쾌감']},
+  {id:'blank',e:'😐',n:'무덤덤',c:'#BFC2CF',subs:['멍함','그저그럼','심심함','어색함','무표정']},
+  {id:'empty',e:'🫥',n:'공허·무감동',c:'#A9B2C6',subs:['공허함','무감동','허무함','텅빔','회의감']},
+  {id:'tired',e:'😪',n:'피곤',c:'#D9B589',subs:['지침','나른함','졸림','기운없음','무기력','버거움']},
+  {id:'burnout',e:'🫠',n:'번아웃·탈진',c:'#B7C2A6',subs:['번아웃','탈진','방전됨','의욕 저하','무쾌감']},
   /* 가라앉거나 불안할 때 */
-  {id:'lonely',e:'😿',n:'서운·외로움',c:'#B58A98',subs:['서운함','외로움','속상함','아쉬움','보고픔','고립감']},
-  {id:'sad',e:'😢',n:'슬픔·우울',c:'#6E7DA8',subs:['우울함','눈물남','절망감','허탈함','울적함']},
-  {id:'anxious',e:'😰',n:'불안·초조',c:'#8B88C6',subs:['불안함','초조함','조급함','예기불안','공황감','걱정됨']},
-  {id:'tense',e:'🫨',n:'긴장·압박',c:'#9A7D9F',subs:['긴장감','과각성','압박감','떨림','숨막힘','부담감']},
+  {id:'lonely',e:'😿',n:'서운·외로움',c:'#E3A8BC',subs:['서운함','외로움','속상함','아쉬움','보고픔','고립감']},
+  {id:'sad',e:'😢',n:'슬픔·우울',c:'#94A8E0',subs:['우울함','눈물남','절망감','허탈함','울적함']},
+  {id:'anxious',e:'😰',n:'불안·초조',c:'#B3A6F2',subs:['불안함','초조함','조급함','예기불안','공황감','걱정됨']},
+  {id:'tense',e:'🫨',n:'긴장·압박',c:'#CBA2D8',subs:['긴장감','과각성','압박감','떨림','숨막힘','부담감']},
   /* 예민하고 화날 때 */
-  {id:'irritated',e:'😤',n:'짜증·예민',c:'#C4796C',subs:['짜증','예민함','과민함','답답함','신경질','충동감']},
-  {id:'angry',e:'😠',n:'화남',c:'#C0503F',subs:['분노','억울함','실망감','적대감','냉소','폭발직전']}
+  {id:'irritated',e:'😤',n:'짜증·예민',c:'#FFA58F',subs:['짜증','예민함','과민함','답답함','신경질','충동감']},
+  {id:'angry',e:'😠',n:'화남',c:'#FF8A7A',subs:['분노','억울함','실망감','적대감','냉소','폭발직전']}
 ];
 var LEGACY_MOOD={1:'sad',2:'tired',3:'blank',4:'joy',5:'flutter'};
 var WX=[
@@ -951,11 +1207,11 @@ var WX=[
 ];
 var CATS={
   expense:[
-    {n:'식비',c:'#E8899F'},{n:'카페',c:'#F0A87E'},{n:'교통',c:'#8DB6DB'},{n:'쇼핑',c:'#B49BD6'},
-    {n:'문화',c:'#E8CD8C'},{n:'생활',c:'#8AC7AC'},{n:'기타',c:'#C2AFB8'}
+    {n:'식비',c:'#FF6B85'},{n:'카페',c:'#FFB067'},{n:'교통',c:'#6E9BE8'},{n:'쇼핑',c:'#B48CF0'},
+    {n:'문화',c:'#F0C86A'},{n:'생활',c:'#6FD3B0'},{n:'기타',c:'#A994B5'}
   ],
   income:[
-    {n:'급여',c:'#8CC7A5'},{n:'부수입',c:'#A3B7DE'},{n:'기타',c:'#C2AFB8'}
+    {n:'급여',c:'#6FD3B0'},{n:'부수입',c:'#6E9BE8'},{n:'기타',c:'#A994B5'}
   ]
 };
 var ST={reading:'읽는 중',done:'완독',wish:'읽고 싶음'};
@@ -1035,6 +1291,16 @@ function emoOf(v){
   return k?emoById(k):null;
 }
 function emoKey(v){var e=emoOf(v);return e?e.id:'';}
+/* 감정 색은 밤 카드 위에서 글자로도 읽히지만, 낮 종이에서는 너무 밝아서
+   같은 색을 어둡게 눌러 씁니다(색 계열은 그대로). */
+function emoText(c){
+  if(isDark()) return c;
+  var m=/^#([0-9a-fA-F]{6})$/.exec(String(c||''));
+  if(!m) return c;
+  var n=parseInt(m[1],16),k=0.52;
+  function h(x){x=Math.round(((n>>x)&255)*k);return (x<16?'0':'')+x.toString(16);}
+  return '#'+h(16)+h(8)+h(0);
+}
 /* 세부 감정 낱말이 속한 계열 */
 function subGroupOf(w){
   var s=String(w==null?'':w);
@@ -1058,7 +1324,7 @@ function wxOf(v){for(var i=0;i<WX.length;i++){if(WX[i].v===v)return WX[i];}retur
 function catColor(type,name){
   var arr=CATS[type]||CATS.expense;
   for(var i=0;i<arr.length;i++){if(arr[i].n===name)return arr[i].c;}
-  return '#C2AFB8';
+  return '#A994B5';
 }
 
 /* ================= pager (10개씩) ================= */
@@ -1299,10 +1565,8 @@ function initTheme(){
   paintThemeBtn();
 }
 function isDark(){
-  var t=document.documentElement.getAttribute('data-theme');
-  if(t==='dark') return true;
-  if(t==='light') return false;
-  return !!(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches);
+  /* 이 수첩은 밤(night film)이 기본입니다. 'light'를 고른 때만 낮 종이가 됩니다. */
+  return document.documentElement.getAttribute('data-theme')!=='light';
 }
 function setTheme(t,persist){
   if(t) document.documentElement.setAttribute('data-theme',t);
@@ -1311,14 +1575,14 @@ function setTheme(t,persist){
     try{localStorage.setItem(THEME_KEY,t);}catch(e){}
   }
   var m=document.querySelector('meta[name="theme-color"]');
-  if(m) m.setAttribute('content',isDark()?'#1D1317':'#FDF0F4');
+  if(m) m.setAttribute('content',isDark()?'#120C17':'#F0E3D1');
   paintThemeBtn();
 }
 function paintThemeBtn(){
   var b=document.getElementById('themeBtn');
   if(!b) return;
-  b.textContent=isDark()?'☀':'☾';
-  b.setAttribute('aria-label',isDark()?'밝은 종이로 바꾸기':'어두운 종이로 바꾸기');
+  b.textContent=isDark()?'☾':'☀';
+  b.setAttribute('aria-label',isDark()?'밝은 낮 종이로 바꾸기':'밤 필름으로 바꾸기');
 }
 
 /* ================= toast / sheet ================= */
@@ -1363,7 +1627,7 @@ function diaryCard(en,showDate){
   var em=emoOf(en.mood),w=wxOf(en.weather);
   var meta='';
   if(showDate) meta+='<span>'+esc(fmtDate(en.date))+'</span>';
-  if(em) meta+='<span class="emo" style="color:'+em.c+'">'+esc(em.n)+'</span>';
+  if(em) meta+='<span class="emo" style="color:'+emoText(em.c)+'">'+esc(em.n)+'</span>';
   if(w) meta+='<span class="wx">'+w.e+' '+esc(w.v)+'</span>';
   var bk=en.bookId?readOne('book',en.bookId):null;
   if(bk) meta+='<span class="dc-book">📖 '+esc(clip(bk.title||'책',16))+'</span>';
@@ -2026,18 +2290,17 @@ function viewMeds(){
 /* ================= render ================= */
 /* 탭마다 어울리는 스티커 한 쌍과 손글씨 한 줄 */
 var NOTES={
-  diary:['마음을 한 줄씩','strawberry-shortcake','strawberry-daifuku'],
-  books:['읽은 만큼 쌓이는 서재','toast-duo','cream-cookie'],
-  ledger:['오늘 쓴 돈, 오늘 적기','strawberry-basket','strawberry-macaron'],
-  meds:['먹는 시간 잊지 않기','strawberry-clock','strawberry-milk']
+  diary:'마음을 한 줄씩',
+  books:'읽은 만큼 쌓이는 서재',
+  ledger:'오늘 쓴 돈, 오늘 적기',
+  meds:'먹는 시간 잊지 않기'
 };
 function tabNoteHtml(tab){
   var n=NOTES[tab];
   if(!n) return '';
   return '<div class="tabnote" aria-hidden="true"><span class="tn-tape"></span>'+
-    '<span class="tn-t">'+esc(n[0])+'</span>'+
-    '<span class="tn-s"><img src="stickers/'+n[1]+'.png" alt="">'+
-    '<img src="stickers/'+n[2]+'.png" alt=""></span></div>';
+    '<span class="tn-t">'+esc(n)+'</span>'+
+    '<span class="tn-s"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M12 3.2v17.6M3.2 12h17.6M5.9 5.9l12.2 12.2M18.1 5.9 5.9 18.1"/><circle cx="12" cy="12" r="2.3" fill="currentColor" stroke="none" opacity=".85"/></svg></span></div>';
 }
 function render(){
   qa('.tab').forEach(function(t){t.classList.toggle('on',t.dataset.tab===S.tab);});
@@ -2994,6 +3257,7 @@ document.addEventListener('click',function(e){
   }
   else if(act==='theme'){
     setTheme(isDark()?'light':'dark',true);
+    render();
   }
   else if(act==='export'){ exportJson(); }
   else if(act==='import'){ document.getElementById('importFile').click(); }
