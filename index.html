@@ -522,6 +522,7 @@ select:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--
 .bg-leg .inc{display:inline-flex;align-items:baseline;gap:3px;margin-left:5px;font-style:normal;
   font-weight:700;color:var(--accent-ink);white-space:nowrap}
 .bg-leg .inc b{color:var(--accent-ink)}
+.bg-since{margin:5px 0 0;font-size:10px;line-height:1.45;color:var(--ink-3);letter-spacing:-.01em}
 .bg-split{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--rule-2);
   border-top:1px dashed var(--rule-2);margin:11px -13px 0}
 .bg-split>div{background:var(--card);padding:9px 12px 11px;min-width:0}
@@ -1605,10 +1606,14 @@ function budgetStats(b){
   var t=todayYmd();
   var phase=t<start?'before':(t>end?'after':'during');
   // 기간 안의 지출과 수입을 함께 모읍니다. 수입은 그 기간에 쓸 수 있는 돈을 늘립니다.
-  var spent=0,earned=0;
+  // 예산을 저장한 시각( sinceAt )이 있으면 그 뒤에 적은 기록만 셉니다.
+  // 예산을 새로 정하기 전에 적어 둔 기록은 가계부에는 그대로 남고 예산에서만 빠집니다.
+  var since=num(b.sinceAt);
+  var spent=0,earned=0,beforeCount=0,beforeAmt=0;
   ledgerList().forEach(function(x){
     var d=String(x.date||'');
     if(!d||d<start||d>end) return;
+    if(since>0&&num(x.createdAt)<since){ beforeCount++; beforeAmt+=num(x.amount); return; }
     if(x.type==='income') earned+=num(x.amount);
     else spent+=num(x.amount);
   });
@@ -1625,7 +1630,8 @@ function budgetStats(b){
   return {b:b,amount:amount,earned:earned,effectiveBudget:effectiveBudget,
     start:start,end:end,days:days,spent:spent,left:left,over:over,
     phase:phase,elapsed:elapsed,leftDays:leftDays,avg:avg,perDay:perDay,
-    pct:pct,barPct:barPct,elapsedPct:elapsedPct};
+    pct:pct,barPct:barPct,elapsedPct:elapsedPct,
+    since:since,beforeCount:beforeCount,beforeAmt:beforeAmt};
 }
 function budgetCardHtml(){
   var st=budgetStats();
@@ -1645,6 +1651,10 @@ function budgetCardHtml(){
     ? '<span class="bg-b">총 예산 <b>'+won(st.amount)+'</b>'+
       '<em class="inc">+수입 <b>'+won(st.earned)+'</b></em></span>'
     : '<span class="bg-b">총 예산 <b>'+won(st.amount)+'</b></span>';
+  // 예산을 저장한 뒤부터 세고 있다는 걸 한 줄로 알려 줍니다(그전 기록은 가계부에 그대로).
+  var sinceNote=(st.since>0&&st.beforeCount>0&&st.phase!=='after')
+    ? '<div class="bg-since">'+fmtDot(ymd(new Date(st.since)))+'부터 쓴 돈만 셈 · 그전 기록 '+st.beforeCount+'건은 가계부에 그대로</div>'
+    : '';
   var tile2;
   if(st.phase==='after'){
     tile2='<div class="hl"><em>남은 기간 하루</em><b>기간 종료</b>'+
@@ -1669,6 +1679,7 @@ function budgetCardHtml(){
       '<i style="width:'+st.barPct+'%"></i>'+
       '<b style="left:'+st.elapsedPct+'%" aria-hidden="true"></b></div>'+
     '<div class="bg-leg">'+legL+legR+'</div>'+
+    sinceNote+
     '<div class="bg-split">'+
       '<div><em>기간 하루 평균</em><b>'+won(st.avg)+'</b></div>'+
       tile2+
@@ -2752,7 +2763,9 @@ function updateBudgetPreview(){
     box.innerHTML=html+'<p class="note">금액을 적으면 하루에 쓸 수 있는 돈을 나눠 드려요.</p>';
     return;
   }
-  var st=budgetStats({amount:amt,startDate:s,endDate:e});
+  // 미리보기는 지금 저장한다고 보고 계산합니다(저장한 때부터 다시 세므로 이미 적은 기록은 빠짐).
+  var st=budgetStats({amount:amt,startDate:s,endDate:e,sinceAt:Date.now()});
+  var full=budgetStats({amount:amt,startDate:s,endDate:e});
   html+='<div class="pr"><span>기간 하루 평균</span><b>'+won(st.avg)+'</b></div>';
   if(st.earned>0){
     html+='<div class="pr"><span>이 기간 수입</span><b>+'+won(st.earned)+'</b></div>';
@@ -2773,6 +2786,9 @@ function updateBudgetPreview(){
     html+='<div class="pr hl"><span>남은 기간 하루</span><b>'+won(st.perDay)+'</b></div>'+
       '<p class="note">오늘 포함 '+st.leftDays+'일 남았어요.</p>';
   }
+  if(full&&(full.spent>0||full.earned>0)){
+    html+='<p class="note">저장하면 지금부터 새로 세요. 이 기간에 이미 적은 기록은 가계부에 그대로 남아요.</p>';
+  }
   box.innerHTML=html;
 }
 function saveBudget(){
@@ -2785,14 +2801,17 @@ function saveBudget(){
   if(e<s){toast('종료일은 시작일보다 뒤여야 해요');return;}
   if(!amt){toast('예산 금액을 적어주세요');return;}
   var prev=readBudget();
+  var now=Date.now();
   var rec={
     kind:'budget',
     id:'budget',
     startDate:s,
     endDate:e,
     amount:amt,
-    createdAt:prev?num(prev.createdAt):Date.now(),
-    updatedAt:Date.now()
+    createdAt:prev?num(prev.createdAt):now,
+    // 이때부터 적는 내역을 예산에 셉니다. 앞서 적은 기록은 건드리지 않습니다.
+    sinceAt:now,
+    updatedAt:now
   };
   if(writeBudget(rec)){
     closeSheet();
@@ -3207,8 +3226,10 @@ function importJson(file){
     if(bud&&typeof bud==='object'&&bud.startDate&&bud.endDate&&
        String(bud.endDate)>=String(bud.startDate)&&num(bud.amount)>0){
       if(!readBudget()){
-        writeBudget({kind:'budget',id:'budget',startDate:String(bud.startDate),
-          endDate:String(bud.endDate),amount:num(bud.amount),updatedAt:Date.now()});
+        var bbud={kind:'budget',id:'budget',startDate:String(bud.startDate),
+          endDate:String(bud.endDate),amount:num(bud.amount),updatedAt:Date.now()};
+        if(num(bud.sinceAt)>0) bbud.sinceAt=num(bud.sinceAt);
+        writeBudget(bbud);
         added++;
       }else skipped++;
     }
