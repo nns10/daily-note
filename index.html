@@ -1043,6 +1043,61 @@ body::before{
 .med-item .tm.pm{color:var(--pm-ink)}
 .med-new{background:var(--accent-soft);border:1.4px solid var(--accent-line);border-radius:13px}
 .med-new .mn-t{color:var(--accent-ink)}
+/* ---- 오늘의 복용 체크 ---- */
+.medcheck{background:var(--card);border:1.4px solid var(--edge-2);border-radius:14px;
+  padding:12px 13px 11px;box-shadow:var(--shadow);margin-bottom:12px}
+.mc-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.mc-hl{display:flex;align-items:baseline;gap:7px;flex-wrap:wrap;min-width:0}
+.mc-hl b{font-size:14px;font-weight:800;letter-spacing:-.025em;color:var(--ink)}
+.mc-date{font-size:11px;font-weight:700;color:var(--ink-2);font-variant-numeric:tabular-nums}
+.mc-btns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:9px;min-width:0}
+.mc-btn{display:flex;flex-direction:column;gap:7px;min-width:0;min-height:96px;
+  padding:10px 9px 9px;border-radius:12px;border:1.4px solid var(--edge-2);background:var(--card);
+  text-align:left;transition:background .15s,border-color .15s,transform .1s}
+.mc-btn.am{border-color:var(--am-line);background:var(--page)}
+.mc-btn.pm{border-color:var(--pm-line);background:var(--page)}
+.mc-btn:active{transform:translateY(1px)}
+.mc-bh{display:flex;align-items:baseline;justify-content:space-between;gap:4px;min-width:0}
+.mc-nm{display:inline-flex;align-items:center;gap:3px;font-size:12px;font-weight:800;
+  letter-spacing:-.02em;white-space:nowrap}
+.mc-btn.am .mc-nm{color:var(--am-ink)}
+.mc-btn.pm .mc-nm{color:var(--pm-ink)}
+.mc-nm .g{font-size:10px;line-height:1}
+.mc-tm{flex:none;font-size:10.5px;font-weight:700;color:var(--ink-3);font-variant-numeric:tabular-nums}
+.mc-bd{display:flex;align-items:center;gap:6px;min-width:0;flex:1}
+.mc-stamp{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;
+  border:1.6px dashed var(--rule-2);color:var(--on-accent)}
+.mc-stamp svg{width:17px;height:17px;display:block}
+.mc-val{display:flex;flex-direction:column;gap:1px;min-width:0}
+.mc-val b{font-size:13px;font-weight:800;letter-spacing:-.02em;line-height:1.2;color:var(--ink);
+  font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.mc-val em{font-size:10px;font-weight:600;color:var(--ink-3);line-height:1.25;white-space:nowrap}
+.mc-btn.done{background:var(--green-soft);border-color:var(--green)}
+.mc-btn.done .mc-nm,.mc-btn.done .mc-tm,.mc-btn.done .mc-val b,.mc-btn.done .mc-val em{color:var(--green-ink)}
+.mc-btn.done .mc-stamp{background:var(--green);border:1.6px solid var(--green);transform:rotate(-4deg)}
+.mc-none{font-size:9.5px;line-height:1.3;color:var(--ink-3)}
+@keyframes mcStampIn{0%{transform:scale(1.6) rotate(-10deg);opacity:0}
+  55%{transform:scale(.92) rotate(-4deg);opacity:1}100%{transform:scale(1) rotate(-4deg);opacity:1}}
+.mc-btn.pulse .mc-stamp{animation:mcStampIn .36s cubic-bezier(.2,.9,.3,1.25) both}
+.mc-week{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:10px;min-width:0}
+.mc-day{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0;min-height:48px;
+  padding:5px 0 4px;border-radius:9px;border:1.2px solid transparent;background:transparent}
+.mc-day:active{background:var(--accent-soft)}
+.mc-day.on{background:var(--accent-soft);border-color:var(--accent-line)}
+.mc-wd{font-size:10px;font-weight:700;color:var(--ink-3);line-height:1.2;white-space:nowrap}
+.mc-day.today .mc-wd,.mc-day.on .mc-wd{color:var(--accent-ink);font-weight:800}
+.mc-dots{display:flex;gap:3px}
+.mc-dot{display:block;width:7px;height:7px;border-radius:50%;border:1.4px solid var(--rule-2);background:transparent}
+.mc-dot.am.on{background:var(--am);border-color:var(--am)}
+.mc-dot.pm.on{background:var(--pm);border-color:var(--pm)}
+.mc-dd{font-size:8.5px;font-weight:600;color:var(--ink-3);font-variant-numeric:tabular-nums;line-height:1.1}
+.mc-hint{margin:7px 1px 0;font-size:9.5px;line-height:1.5;color:var(--ink-3)}
+@media (max-width:359px){
+  .medcheck{padding:11px 10px 10px}
+  .mc-btn{padding:9px 7px 8px}
+  .mc-stamp{width:26px;height:26px}
+  .mc-stamp svg{width:15px;height:15px}
+}
 .past-item{background:var(--card-2);border:1.2px solid var(--edge-2);border-radius:11px}
 .ptag{background:var(--card);border:1.1px solid var(--edge-2);color:var(--ink-3)}
 .ptag.exp{background:var(--accent-soft);border-color:var(--accent-line);color:var(--accent-ink)}
@@ -1317,7 +1372,7 @@ var CATS={
 };
 var ST={reading:'읽는 중',done:'완독',wish:'읽고 싶음'};
 var S={tab:'diary',dm:todayYmd().slice(0,7),dq:'',lm:todayYmd().slice(0,7),
-  bq:'',bf:'all',ef:'all',esf:'',del:null,pastOpen:false,
+  bq:'',bf:'all',ef:'all',esf:'',del:null,pastOpen:false,mcDate:null,
   pg:{diary:1,books:1,ledger:1}};
 /* 목록은 한 쪽에 PAGE_SIZE개씩 보여줍니다. 쪽 번호는 탭마다 따로 기억합니다. */
 var PAGE_SIZE=10;
@@ -2230,6 +2285,115 @@ function medNoticeHtml(on,past){
     '<button type="button" class="btn primary mn-b" data-act="newMed">＋ 새 약 등록</button>'+
   '</div>';
 }
+/* ---------------- 오늘의 복용 체크 ---------------- */
+/* 날짜·시간대마다 키 하나: dn:medcheck:<YYYY-MM-DD>:morning | evening
+   값은 {"done":true,"at":"10:15"} — 체크를 풀면 그 키를 지웁니다. */
+var MEDCHECK_PREFIX='dn:medcheck:';
+var MC_SLOTS=[['morning','아침','☀'],['evening','저녁','☾']];
+var mcPulse='';
+function medCheckKey(date,slot){return MEDCHECK_PREFIX+date+':'+slot;}
+function medCheckSuffixOk(s){return /^\d{4}-\d{2}-\d{2}:(morning|evening)$/.test(String(s||''));}
+function readMedCheck(date,slot){
+  try{
+    var raw=localStorage.getItem(medCheckKey(date,slot));
+    if(!raw) return null;
+    var o=JSON.parse(raw);
+    return (o&&o.done===true)?o:null;
+  }catch(e){return null;}
+}
+function readAllMedChecks(){
+  var out={};
+  try{
+    for(var i=0;i<localStorage.length;i++){
+      var k=localStorage.key(i);
+      if(!k||k.indexOf(MEDCHECK_PREFIX)!==0) continue;
+      var sfx=k.slice(MEDCHECK_PREFIX.length);
+      if(!medCheckSuffixOk(sfx)) continue;
+      var raw=localStorage.getItem(k);
+      if(!raw) continue;
+      try{
+        var o=JSON.parse(raw);
+        if(o&&o.done===true){
+          var keep={done:true};
+          if(o.at&&/^\d{1,2}:\d{2}$/.test(String(o.at))) keep.at=String(o.at);
+          out[sfx]=keep;
+        }
+      }catch(e){}
+    }
+  }catch(e){}
+  return out;
+}
+function writeMedCheck(date,slot,on){
+  try{
+    if(on){
+      var d=new Date();
+      localStorage.setItem(medCheckKey(date,slot),
+        JSON.stringify({done:true,at:pad2(d.getHours())+':'+pad2(d.getMinutes())}));
+    }else{
+      localStorage.removeItem(medCheckKey(date,slot));
+    }
+    return true;
+  }catch(e){toast('저장 공간이 가득 찼어요');return false;}
+}
+function medSlotMeds(slot){
+  return medOnNow().filter(function(m){return !!(m.slots&&m.slots[slot]);});
+}
+function medSlotTime(slot,ms){
+  for(var i=0;i<ms.length;i++){
+    var t=(ms[i].times&&ms[i].times[slot])?String(ms[i].times[slot]).trim():'';
+    if(t) return t;
+  }
+  return slot==='morning'?'10:00':'22:00';
+}
+function mcDateNow(){
+  var t=todayYmd();
+  return (S.mcDate&&S.mcDate<=t)?S.mcDate:t;
+}
+function medCheckHtml(){
+  var today=todayYmd(), date=mcDateNow(), isToday=date===today;
+  var dd=parseYmd(date), wd=WEEK[dd.getDay()];
+  var h='<section class="medcheck" aria-labelledby="mcTitle">'+
+    '<div class="mc-head"><div class="mc-hl"><b id="mcTitle">'+(isToday?'오늘의 복용 체크':'복용 체크')+'</b>'+
+      '<span class="mc-date">'+esc(date)+' ('+wd+')</span></div>'+
+      (isToday?'':'<button type="button" class="link-b" data-act="mcToday">오늘로</button>')+
+    '</div><div class="mc-btns">';
+  MC_SLOTS.forEach(function(s){
+    var slot=s[0], pm=slot==='evening';
+    var ms=medSlotMeds(slot), chk=readMedCheck(date,slot), on=!!chk;
+    var key=medCheckKey(date,slot);
+    var pulse=(mcPulse===key)?' pulse':'';
+    var lbl=date+' '+s[1]+' 약 — '+(on?(String(chk.at||'')+' 복용 완료'):'아직 안 먹음');
+    h+='<button type="button" class="mc-btn '+(pm?'pm':'am')+(on?' done':'')+pulse+'" '+
+        'data-act="mcToggle" data-slot="'+slot+'" aria-pressed="'+(on?'true':'false')+'" '+
+        'aria-label="'+esc(lbl)+'">'+
+        '<span class="mc-bh"><span class="mc-nm"><span class="g" aria-hidden="true">'+s[2]+'</span>'+s[1]+' 약</span>'+
+          '<span class="mc-tm">'+esc(medSlotTime(slot,ms))+'</span></span>'+
+        '<span class="mc-bd"><span class="mc-stamp" aria-hidden="true">'+
+          (on?'<svg viewBox="0 0 24 24"><path d="M5 12.5l4.6 4.6L19 7.5" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>':'')+
+        '</span><span class="mc-val">'+
+          (on?'<b>'+esc(chk.at?String(chk.at):'복용 완료')+'</b>'+(chk.at?'<em>복용 완료</em>':'')
+             :'<b>체크하기</b><em>아직이에요</em>')+
+        '</span></span>'+
+        (ms.length?'':'<span class="mc-none">이 시간에 먹는 약이 없어요</span>')+
+      '</button>';
+  });
+  h+='</div><div class="mc-week" role="group" aria-label="최근 7일 복용 기록">';
+  for(var i=6;i>=0;i--){
+    var ds=shiftDay(today,-i), d2=parseYmd(ds);
+    var cm=readMedCheck(ds,'morning'), ce=readMedCheck(ds,'evening');
+    var isT=ds===today, sel=ds===date, w=WEEK[d2.getDay()];
+    h+='<button type="button" class="mc-day'+(sel?' on':'')+(isT?' today':'')+'" '+
+        'data-act="mcDay" data-date="'+ds+'" aria-pressed="'+(sel?'true':'false')+'" '+
+        'aria-label="'+esc(dotDay(ds)+' '+(isT?'오늘':w+'요일')+' — 아침 '+(cm?'복용':'안 함')+', 저녁 '+(ce?'복용':'안 함'))+'">'+
+        '<span class="mc-wd">'+(isT?'오늘':w)+'</span>'+
+        '<span class="mc-dots"><i class="mc-dot am'+(cm?' on':'')+'"></i><i class="mc-dot pm'+(ce?' on':'')+'"></i></span>'+
+        '<span class="mc-dd">'+(d2.getMonth()+1)+'.'+d2.getDate()+'</span>'+
+      '</button>';
+  }
+  h+='</div><p class="mc-hint">점은 왼쪽부터 아침 · 저녁 — 채워진 점이 복용 완료예요. 날짜를 누르면 그 날도 체크할 수 있어요.</p></section>';
+  mcPulse='';
+  return h;
+}
 function medBoxHtml(){
   var all=medList();
   var h='<div class="medbox"><div class="mb-head"><b>내 약</b>'+
@@ -2392,7 +2556,7 @@ function medPickFrom(where,name){
 }
 
 function viewMeds(){
-  return medSearchBoxHtml('tab')+medBoxHtml();
+  return medCheckHtml()+medSearchBoxHtml('tab')+medBoxHtml();
 }
 
 /* ================= render ================= */
@@ -3158,13 +3322,14 @@ function doDelete(kind,id){
 function exportJson(){
   var data={
     app:'기록 수첩',
-    version:5,
+    version:6,
     exportedAt:new Date().toISOString(),
     diary:readAll('diary'),
     ledger:readAll('ledger'),
     book:readAll('book'),
     meds:readAll('med'),
     doses:readAll('dose'),
+    medchecks:readAllMedChecks(),
     budget:readBudget()
   };
   var blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
@@ -3208,6 +3373,22 @@ function importJson(file){
         writeBudget(bbud);
         added++;
       }else skipped++;
+    }
+    var mcs=data.medchecks;
+    if(mcs&&typeof mcs==='object'&&!Array.isArray(mcs)){
+      Object.keys(mcs).forEach(function(sfx){
+        if(!medCheckSuffixOk(sfx)){skipped++;return;}
+        var chk=mcs[sfx];
+        if(!chk||typeof chk!=='object'||chk.done!==true){skipped++;return;}
+        var key=MEDCHECK_PREFIX+sfx;
+        try{
+          if(localStorage.getItem(key)!==null){skipped++;return;}
+          var mrec={done:true};
+          if(chk.at&&/^\d{1,2}:\d{2}$/.test(String(chk.at))) mrec.at=String(chk.at);
+          localStorage.setItem(key,JSON.stringify(mrec));
+          added++;
+        }catch(e){skipped++;}
+      });
     }
     pgResetAll();
     render();
@@ -3268,6 +3449,7 @@ document.addEventListener('click',function(e){
   if(act==='tab'){
     S.tab=el.getAttribute('data-tab');
     S.del=null;
+    S.mcDate=null;
     pgReset(S.tab);
     render();
     window.scrollTo(0,0);
@@ -3302,6 +3484,22 @@ document.addEventListener('click',function(e){
     paintMedSlots();
   }
   else if(act==='togPast'){ S.pastOpen=!S.pastOpen; render(); }
+  else if(act==='mcToggle'){
+    var mcS=el.getAttribute('data-slot')==='evening'?'evening':'morning';
+    var mcD=mcDateNow();
+    var wasOn=!!readMedCheck(mcD,mcS);
+    if(writeMedCheck(mcD,mcS,!wasOn)){
+      mcPulse=wasOn?'':medCheckKey(mcD,mcS);
+      render();
+      toast(wasOn?(mcS==='evening'?'저녁':'아침')+' 약 체크를 풀었어요':(mcS==='evening'?'저녁':'아침')+' 약 복용 완료');
+    }
+  }
+  else if(act==='mcDay'){
+    var mcPick=el.getAttribute('data-date')||'';
+    S.mcDate=(mcPick&&mcPick!==todayYmd())?mcPick:null;
+    render();
+  }
+  else if(act==='mcToday'){ S.mcDate=null; render(); }
   else if(act==='pickMedState'){
     var stsel=el.getAttribute('data-status');
     medSt=(stsel==='stop'||stsel==='change')?stsel:'on';
